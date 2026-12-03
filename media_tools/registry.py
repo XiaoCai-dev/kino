@@ -15,6 +15,7 @@ from .tts import TTSTool
 from .download import DownloadTool
 from .ffmpeg_compose import FFmpegComposeTool
 from .materials import ListMaterialsTool
+from .media_host_tool import PublishMediaTool
 from .extract_frame import ExtractLastFrameTool
 from .file_ops import ReadFileTool, WriteFileTool, EditFileTool, BashTool
 
@@ -24,6 +25,7 @@ def _register_common_tools(registry: ToolRegistry, session_id: str = "") -> None
     registry.register(DownloadTool(session_id=session_id))
     registry.register(FFmpegComposeTool(session_id=session_id))
     registry.register(ExtractLastFrameTool(session_id=session_id))
+    registry.register(PublishMediaTool())
     registry.register(ReadFileTool())
     registry.register(WriteFileTool())
     registry.register(EditFileTool())

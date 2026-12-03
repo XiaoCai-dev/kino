@@ -7,13 +7,13 @@
     <link rel="apple-touch-icon" href="/static/logo.png">
     <title>Kino</title>
     <style>
-        /* ===== 浅色主题（默认） — Apple 风格 ===== */
+        /* ===== 浅色主题（默认） ===== */
         :root {
-            --bg-primary: #ffffff;
-            --bg-secondary: #f5f5f7;
-            --bg-tertiary: #eeeef0;
-            --bg-hover: #e8e8ed;
-            --border: #d2d2d7;
+            --bg-primary: #f8f8f7;
+            --bg-secondary: #f0f0f0;
+            --bg-tertiary: #e9e9e9;
+            --bg-hover: #e2e2e2;
+            --border: #e2e2e2;
             --text-primary: #1d1d1f;
             --text-secondary: #6e6e73;
             --text-muted: #86868b;
@@ -23,22 +23,22 @@
             --success: #1d1d1f;
             --warning: #6e6e73;
             --error: #ff3b30;
-            --radius: 8px;
-            --radius-lg: 12px;
-            --radius-xl: 16px;
+            --radius: 6px;
+            --radius-lg: 8px;
+            --radius-xl: 10px;
             --shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.04);
             --shadow-lg: 0 4px 24px rgba(0, 0, 0, 0.08);
-            --blur-bg: rgba(255, 255, 255, 0.80);
-            --transition: 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+            --blur-bg: rgba(248, 248, 247, 0.92);
+            --transition: 0.2s ease;
         }
 
-        /* ===== 深色主题 — Apple 风格 ===== */
+        /* ===== 深色主题 ===== */
         [data-theme="dark"] {
-            --bg-primary: #000000;
-            --bg-secondary: #1c1c1e;
-            --bg-tertiary: #2c2c2e;
-            --bg-hover: #3a3a3c;
-            --border: #38383a;
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #1f1f1f;
+            --bg-tertiary: #262626;
+            --bg-hover: #2c2c2c;
+            --border: #2c2c2c;
             --text-primary: #f5f5f7;
             --text-secondary: #ababaf;
             --text-muted: #6e6e73;
@@ -50,7 +50,7 @@
             --error: #ff453a;
             --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.2);
             --shadow-lg: 0 4px 24px rgba(0, 0, 0, 0.4);
-            --blur-bg: rgba(28, 28, 30, 0.72);
+            --blur-bg: rgba(31, 31, 31, 0.9);
         }
 
         * {
@@ -60,7 +60,7 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+            font-family: system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
             background: var(--bg-primary);
             color: var(--text-primary);
             height: 100vh;
@@ -82,7 +82,7 @@
 
         .sidebar-header {
             padding: 0 16px;
-            min-height: 48px;
+            min-height: 56px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -91,15 +91,15 @@
         .logo {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 16px;
+            gap: 10px;
+            font-size: 19px;
             font-weight: 600;
             letter-spacing: -0.3px;
         }
 
         .logo-icon {
-            width: 28px;
-            height: 28px;
+            width: 34px;
+            height: 34px;
             background: url('/static/logo.png') center / cover no-repeat;
             border-radius: 8px;
             transition: transform var(--transition);
@@ -159,27 +159,59 @@
             transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             min-width: 260px;
         }
+        .sidebar.resizing {
+            transition: none;
+        }
+
+        /* 侧边栏宽度拖拽手柄 */
+        .sidebar-resize-handle {
+            width: 5px;
+            flex-shrink: 0;
+            cursor: col-resize;
+            background: transparent;
+            position: relative;
+            z-index: 10;
+            margin-left: -2px;
+            margin-right: -3px;
+        }
+        .sidebar-resize-handle::after {
+            content: "";
+            position: absolute;
+            top: 0; bottom: 0;
+            left: 2px;
+            width: 1px;
+            background: var(--border);
+            transition: background 0.15s ease;
+        }
+        .sidebar-resize-handle:hover::after,
+        .sidebar-resize-handle.active::after {
+            background: var(--accent);
+            width: 2px;
+        }
+        .sidebar.collapsed ~ .sidebar-resize-handle {
+            display: none;
+        }
 
         .new-chat-btn {
-            margin: 4px 12px 6px;
-            padding: 8px 12px;
-            background: #ffffff;
+            margin: 2px 12px 2px;
+            padding: 10px 12px;
+            background: transparent;
             color: var(--text-primary);
-            border: 1px solid var(--border);
+            border: none;
             border-radius: 8px;
-            font-size: 13px;
-            font-weight: 500;
+            font-size: 15px;
+            font-weight: 400;
             cursor: pointer;
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 8px;
+            justify-content: flex-start;
+            gap: 10px;
             transition: all var(--transition);
         }
 
         .new-chat-btn:hover {
             background: var(--bg-hover);
-            transform: scale(1.02);
+            transform: none;
         }
 
         .chat-list {
@@ -187,6 +219,8 @@
             overflow-y: auto;
             padding: 8px;
             position: relative;
+            margin-top: 8px;
+            border-top: 1px dashed var(--border);
             mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 24px), transparent 100%);
             -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 24px), transparent 100%);
         }
@@ -203,7 +237,7 @@
             transition: background var(--transition);
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
         }
 
         .project-folder:hover {
@@ -214,26 +248,17 @@
             background: var(--accent-soft);
         }
 
-        .folder-arrow {
-            font-size: 10px;
-            color: var(--text-muted);
-            transition: transform 0.2s;
-            width: 14px;
-            text-align: center;
-            flex-shrink: 0;
-        }
-
-        .project-tree-item.expanded .folder-arrow {
-            transform: rotate(90deg);
-        }
-
         .folder-icon {
-            font-size: 13px;
+            width: 17px;
+            height: 17px;
             flex-shrink: 0;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
         }
 
         .folder-title {
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 500;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -291,7 +316,7 @@
             transition: background var(--transition);
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
             margin: 2px 0;
         }
 
@@ -304,12 +329,16 @@
         }
 
         .child-icon {
-            font-size: 12px;
+            width: 15px;
+            height: 15px;
             flex-shrink: 0;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
         }
 
         .child-title {
-            font-size: 12px;
+            font-size: 13px;
             color: var(--text-secondary);
             flex: 1;
             overflow: hidden;
@@ -334,12 +363,20 @@
             color: var(--text-muted);
         }
 
+        /* ===== 侧边栏分割线 ===== */
+        .sidebar-divider {
+            height: 1px;
+            margin: 6px 12px;
+            background: var(--border);
+            flex-shrink: 0;
+        }
+
         /* ===== 视频库按钮（与新建对话按钮一致样式） ===== */
         .library-view-btn {
-            background: #ffffff;
+            background: transparent;
             color: var(--text-primary);
-            border: 1px solid var(--border);
-            margin-bottom: 4px;
+            border: none;
+            margin-bottom: 1px;
         }
 
         .library-view-btn:hover {
@@ -347,25 +384,25 @@
         }
 
         .library-view-btn.active {
-            background: var(--accent);
-            color: white;
-            border-color: var(--accent);
+            background: var(--bg-hover);
+            color: var(--accent);
+            font-weight: 500;
         }
 
         [data-theme="dark"] .library-view-btn {
-            background: #2c2c2e;
+            background: transparent;
             color: #ffffff;
-            border-color: #3a3a3c;
+            border: none;
         }
 
         [data-theme="dark"] .library-view-btn:hover {
-            background: #3a3a3c;
+            background: rgba(255,255,255,0.08);
         }
 
         [data-theme="dark"] .library-view-btn.active {
-            background: #ffffff;
-            color: #1c1c1e;
-            border-color: #ffffff;
+            background: rgba(255,255,255,0.1);
+            color: #ffffff;
+            font-weight: 500;
         }
 
         /* ===== 视频库视图页面 ===== */
@@ -381,17 +418,120 @@
             display: flex;
         }
 
+        /* ===== 项目页头部 ===== */
+        .library-page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 20px 16px;
+            flex-shrink: 0;
+        }
+
+        .library-page-count {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .library-clear-all-btn {
+            padding: 6px 16px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: var(--radius);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .library-clear-all-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border-color: var(--text-secondary);
+        }
+
+        /* ===== 项目列表：整行卡片 ===== */
+        .library-row-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .library-row {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background var(--transition);
+        }
+
+        .library-row:hover {
+            background: var(--bg-hover);
+        }
+
+        .library-row-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+            margin-right: 10px;
+            line-height: 1;
+        }
+
+        .library-row-title {
+            font-size: 14.5px;
+            font-weight: 500;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .library-row-count {
+            font-size: 13px;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+            width: 80px;
+            text-align: right;
+        }
+
+        .library-row-time {
+            font-size: 13px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+            width: 150px;
+            text-align: right;
+        }
+
+        .library-row-menu-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all var(--transition);
+            flex-shrink: 0;
+            margin-left: 12px;
+        }
+
+        .library-row-menu-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--error);
+        }
+
         /* 视频库顶部工具栏 */
         .library-toolbar {
             display: flex;
             align-items: center;
-            gap: 8px;
-            padding: 10px 20px;
+            gap: 12px;
+            padding: 0 20px 16px;
             flex-wrap: wrap;
             flex-shrink: 0;
-            background: var(--blur-bg);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
         }
 
         .library-toolbar-title {
@@ -410,51 +550,86 @@
         }
 
         .library-search {
-            flex: 1;
-            min-width: 140px;
-            max-width: 260px;
-            padding: 5px 10px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
+            height: 36px;
+            width: 280px;
+            flex: none;
+            padding: 0 14px;
+            border: 1px solid transparent;
+            border-radius: var(--radius);
             background: var(--bg-secondary);
             color: var(--text-primary);
-            font-size: 12px;
+            font-size: 13px;
             font-family: inherit;
             outline: none;
-            transition: border-color var(--transition);
+            transition: all 0.2s ease;
         }
 
+        .library-search:hover {
+            background: var(--bg-hover);
+        }
         .library-search:focus {
+            background: var(--bg-secondary);
             border-color: var(--accent);
         }
 
+        .library-select-wrapper {
+            position: relative;
+            display: flex;
+            flex-shrink: 0;
+        }
+        .library-select-wrapper::after {
+            content: "";
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 5px solid var(--text-secondary);
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
         .library-filter {
-            padding: 5px 10px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
+            height: 36px;
+            padding: 0 28px 0 14px;
+            border: 1px solid transparent;
+            border-radius: var(--radius);
             background: var(--bg-secondary);
-            color: var(--text-primary);
-            font-size: 12px;
+            color: var(--text-secondary);
+            font-size: 13px;
             font-family: inherit;
             cursor: pointer;
             outline: none;
-            transition: border-color var(--transition);
+            transition: all 0.2s ease;
+            appearance: none;
+            -webkit-appearance: none;
         }
 
         .library-filter:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+        .library-filter:focus {
             border-color: var(--accent);
         }
 
         .library-select-toggle {
-            padding: 5px 10px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: var(--bg-tertiary);
-            color: var(--text-secondary);
-            font-size: 12px;
+            height: 36px;
+            padding: 0 16px;
+            border: 1px solid transparent;
+            border-radius: var(--radius);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 500;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.2s ease;
             flex-shrink: 0;
+            display: flex;
+            align-items: center;
         }
 
         .library-select-toggle:hover {
@@ -1233,42 +1408,18 @@
             transform: scale(1.05);
         }
 
-        .main-header {
+        .main-topbar {
             padding: 0 16px;
-            min-height: 48px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            gap: 8px;
             flex-shrink: 0;
-            background: var(--blur-bg);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
         }
 
         .main-title {
             font-size: 15px;
             font-weight: 600;
             letter-spacing: -0.3px;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 8px;
-        }
-
-        .header-btn {
-            padding: 4px 12px;
-            border: 1px solid var(--border);
-            background: var(--bg-tertiary);
-            color: var(--text-secondary);
-            font-size: 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all var(--transition);
-        }
-
-        .header-btn:hover {
-            background: var(--bg-hover);
         }
 
         /* ===== 消息列表 ===== */
@@ -1380,14 +1531,14 @@
             border: none;
             background: transparent;
             color: var(--text-primary);
-            font-size: 14px;
+            font-size: 15px;
             font-family: inherit;
             resize: none;
             outline: none;
-            max-height: 140px;
-            min-height: 28px;
-            line-height: 1.5;
-            padding: 4px 0;
+            max-height: 240px;
+            min-height: 64px;
+            line-height: 1.6;
+            padding: 12px 6px 4px;
             word-break: break-word;
             overflow-wrap: break-word;
         }
@@ -2056,36 +2207,45 @@
             flex-direction: column;
             gap: 0;
             width: 100%;
-            max-width: 720px;
+            max-width: 760px;
             margin: 0 auto;
-            background: var(--bg-secondary);
+            background: var(--bg-primary);
             border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 8px 8px 8px 8px;
-            transition: border-color var(--transition);
+            border-radius: 16px;
+            padding: 6px 10px 10px;
+            box-shadow: var(--shadow);
+            transition: border-color var(--transition), box-shadow var(--transition);
             position: relative;
         }
 
         .input-row {
             display: flex;
-            gap: 8px;
-            align-items: flex-end;
+            flex-direction: column;
+            gap: 0;
             width: 100%;
         }
 
         .input-wrapper:focus-within {
-            border-color: var(--border);
-            box-shadow: none;
+            border-color: var(--text-secondary);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* 输入行内的底部工具栏：左侧技能按钮，右侧发送按钮 */
+        .input-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 6px;
         }
 
         /* Skill 添加按钮 — 左下角半透明小加号 */
         .skill-add-btn {
-            width: 24px;
-            height: 24px;
+            width: 36px;
+            height: 36px;
             border: none;
             background: transparent;
-            color: var(--text-tertiary);
-            border-radius: 6px;
+            color: var(--text-secondary);
+            border-radius: 8px;
             cursor: pointer;
             font-size: 15px;
             display: flex;
@@ -2093,13 +2253,14 @@
             justify-content: center;
             transition: all var(--transition);
             flex-shrink: 0;
-            opacity: 0.45;
+            opacity: 0.7;
             position: relative;
         }
 
         .skill-add-btn:hover {
             opacity: 1;
-            color: var(--accent);
+            color: var(--text-primary);
+            background: var(--bg-hover);
         }
 
         .skill-add-btn.has-skills {
@@ -2304,25 +2465,25 @@
             border: none;
             background: transparent;
             color: var(--text-primary);
-            font-size: 14px;
+            font-size: 15px;
             font-family: inherit;
             resize: none;
             outline: none;
-            max-height: 140px;
-            min-height: 28px;
-            line-height: 1.5;
-            padding: 4px 0;
+            max-height: 240px;
+            min-height: 64px;
+            line-height: 1.6;
+            padding: 12px 6px 4px;
             word-break: break-word;
             overflow-wrap: break-word;
         }
 
         .send-btn {
-            width: 32px;
-            height: 32px;
+            width: 36px;
+            height: 36px;
             border: none;
             background: var(--accent);
             color: white;
-            border-radius: 8px;
+            border-radius: 10px;
             cursor: pointer;
             font-size: 14px;
             display: flex;
@@ -2425,13 +2586,13 @@
             to { transform: translateX(0); opacity: 1; }
         }
 
-        /* ===== 暗黑模式按钮修复：纯白底黑字 ===== */
+        /* ===== 暗黑模式按钮：扁平风格 ===== */
         [data-theme="dark"] .new-chat-btn {
-            background: #ffffff;
-            color: #1c1c1e;
+            background: transparent;
+            color: #ffffff;
         }
         [data-theme="dark"] .new-chat-btn:hover {
-            background: #f0f0f0;
+            background: rgba(255,255,255,0.08);
         }
 
         /* ===== 素材面板 ===== */
@@ -2480,38 +2641,14 @@
             flex: 1;
             overflow-y: auto;
             padding: 24px;
-        }
-
-        .upload-zone {
-            border: 2px dashed var(--border);
+            transition: background var(--transition);
+            border: 2px dashed transparent;
             border-radius: var(--radius-lg);
-            padding: 40px 20px;
-            text-align: center;
-            transition: var(--transition);
-            cursor: pointer;
-            margin-bottom: 24px;
         }
 
-        .upload-zone:hover,
-        .upload-zone.dragover {
+        .materials-body.dragover {
             border-color: var(--accent);
             background: var(--accent-soft);
-        }
-
-        .upload-zone-icon {
-            font-size: 36px;
-            margin-bottom: 12px;
-        }
-
-        .upload-zone-text {
-            font-size: 14px;
-            color: var(--text-secondary);
-            margin-bottom: 4px;
-        }
-
-        .upload-zone-hint {
-            font-size: 12px;
-            color: var(--text-muted);
         }
 
         .materials-section {
@@ -2536,33 +2673,39 @@
 
         .materials-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
         }
 
         .material-card {
-            background: var(--bg-secondary);
+            background: var(--bg-primary);
             border: 1px solid var(--border);
-            border-radius: var(--radius);
-            overflow: hidden;
+            border-radius: var(--radius-lg);
             transition: var(--transition);
             position: relative;
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            box-shadow: var(--shadow);
         }
 
         .material-card:hover {
-            box-shadow: var(--shadow);
+            box-shadow: var(--shadow-lg);
             transform: translateY(-1px);
         }
 
         .material-preview {
             width: 100%;
-            height: 100px;
+            aspect-ratio: 16 / 9;
             background: var(--bg-tertiary);
+            border: 1px solid var(--border);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 32px;
+            font-size: 34px;
             overflow: hidden;
+            border-radius: var(--radius);
+            margin-bottom: 16px;
         }
 
         .material-preview img,
@@ -2572,40 +2715,67 @@
             object-fit: cover;
         }
 
+        .material-divider {
+            display: flex;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-bottom: 14px;
+        }
+        .material-divider::before,
+        .material-divider::after {
+            content: "";
+            flex: 1;
+            border-bottom: 1px solid var(--border);
+        }
+        .material-divider::before { margin-right: 10px; }
+        .material-divider::after { margin-left: 10px; }
+
         .material-info {
-            padding: 8px 10px;
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
         }
 
-        .material-name {
+        .material-field {
+            margin-bottom: 14px;
+        }
+
+        .material-field-label {
+            display: block;
             font-size: 12px;
             font-weight: 500;
-            color: var(--text-primary);
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            margin-bottom: 2px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .material-required {
+            color: var(--error);
+            margin-right: 3px;
         }
 
         .material-size {
-            font-size: 11px;
+            font-size: 12px;
             color: var(--text-muted);
         }
 
         .material-delete {
             position: absolute;
-            top: 6px;
-            right: 6px;
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
+            top: 8px;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius);
             background: rgba(0, 0, 0, 0.6);
             color: white;
             border: none;
             cursor: pointer;
-            font-size: 12px;
+            font-size: 15px;
             display: none;
             align-items: center;
             justify-content: center;
+            z-index: 1;
         }
 
         .material-card:hover .material-delete {
@@ -2614,6 +2784,56 @@
 
         .material-delete:hover {
             background: var(--error);
+        }
+
+        .material-preview-ext {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        .material-name-input {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid transparent;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 500;
+            padding: 10px 12px;
+            outline: none;
+            border-radius: var(--radius);
+            transition: all 0.2s;
+        }
+        .material-name-input:focus {
+            background: var(--bg-primary);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .material-desc-input {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid transparent;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-size: 14px;
+            padding: 10px 12px;
+            outline: none;
+            resize: vertical;
+            height: 80px;
+            min-height: 48px;
+            max-height: 400px;
+            font-family: inherit;
+            line-height: 1.5;
+            border-radius: var(--radius);
+            transition: all 0.2s;
+        }
+        .material-desc-input:focus {
+            background: var(--bg-primary);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
         }
 
         .materials-empty {
@@ -2629,11 +2849,33 @@
             opacity: 0.5;
         }
 
+        .material-add-card {
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-style: dashed;
+            color: var(--text-muted);
+            min-height: 300px;
+            gap: 10px;
+        }
+        .material-add-card:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            background: var(--accent-soft);
+        }
+        .material-add-icon {
+            display: flex;
+        }
+        .material-add-text {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
         /* ===== 视图切换标签 ===== */
         .view-tabs {
             display: none;
-            padding: 0 24px;
-            gap: 4px;
+            padding: 10px 0;
+            gap: 6px;
             flex-shrink: 0;
         }
 
@@ -2642,21 +2884,25 @@
         }
 
         .view-tab {
+            display: flex;
+            align-items: center;
+            gap: 6px;
             padding: 8px 18px;
             font-size: 14px;
             color: var(--text-secondary);
             cursor: pointer;
-            border-bottom: 2px solid transparent;
+            border-radius: var(--radius);
             transition: var(--transition);
             font-weight: 500;
         }
         .view-tab:hover {
             color: var(--text-primary);
+            background: var(--bg-hover);
         }
 
         .view-tab.active {
             color: var(--text-primary);
-            border-bottom-color: var(--accent);
+            background: var(--bg-secondary);
         }
 
         /* ===== 设置模态框 ===== */
@@ -2687,69 +2933,137 @@
             -webkit-backdrop-filter: blur(40px) saturate(180%);
             border: 1px solid var(--border);
             border-radius: var(--radius-xl);
-            width: 620px;
-            max-width: 90vw;
-            max-height: 82vh;
+            width: 860px;
+            max-width: 92vw;
+            height: 600px;
+            max-height: 88vh;
             display: flex;
             flex-direction: column;
             box-shadow: var(--shadow-lg);
             transform: scale(0.94) translateY(12px);
             opacity: 0;
             transition: transform 0.35s cubic-bezier(0.34, 1.2, 0.64, 1), opacity 0.25s ease;
+            overflow: hidden;
+            position: relative;
         }
         .settings-modal.visible .settings-content {
             transform: scale(1) translateY(0);
             opacity: 1;
         }
 
-        .settings-header {
-            padding: 14px 18px;
-            border-bottom: 1px solid var(--border);
+        .settings-side-head {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            padding: 0 0 10px 8px;
         }
-        .settings-header h2 { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; }
+        .settings-side-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.02em;
+        }
         .settings-close {
-            width: 30px; height: 30px;
-            border: none; background: var(--bg-tertiary);
-            font-size: 18px; cursor: pointer;
-            color: var(--text-secondary);
-            border-radius: 50%;
+            position: absolute;
+            top: 12px; right: 12px;
+            width: 26px; height: 26px;
+            border: none; background: transparent;
+            font-size: 17px; cursor: pointer;
+            color: var(--text-muted);
+            border-radius: var(--radius);
             display: flex; align-items: center; justify-content: center;
             transition: all var(--transition);
+            z-index: 2;
         }
-        .settings-close:hover { background: var(--bg-hover); transform: scale(1.05); }
+        .settings-close:hover { background: var(--bg-hover); color: var(--text-primary); }
 
-        .settings-body {
-            flex: 1; overflow-y: auto; padding: 14px 18px;
+        .settings-main {
+            flex: 1;
+            display: flex;
+            min-height: 0;
         }
 
-        .settings-tabs {
-            display: flex; gap: 3px; margin-bottom: 14px;
-            background: var(--bg-tertiary);
-            padding: 2px; border-radius: 8px;
+        .settings-side {
+            width: 180px;
+            flex-shrink: 0;
+            padding: 12px 10px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
         }
-        .settings-tab {
-            flex: 1; padding: 6px; border: none;
-            background: transparent; color: var(--text-secondary);
-            font-size: 12px; border-radius: 8px; cursor: pointer;
+
+        .settings-side-note {
+            margin-top: auto;
+            padding: 10px 12px;
+            font-size: 11px;
+            line-height: 1.6;
+            color: var(--text-muted);
+        }
+
+        .settings-side-item {
+            text-align: left;
+            padding: 8px 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 13px;
+            border-radius: var(--radius);
+            cursor: pointer;
             transition: all var(--transition);
         }
-        .settings-tab.active {
-            background: var(--accent); color: white;
-            box-shadow: var(--shadow);
+        .settings-side-item:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
         }
-        [data-theme="dark"] .settings-tab.active {
-            background: #ffffff; color: #1c1c1e;
+        .settings-side-item.active {
+            background: var(--accent);
+            color: white;
+        }
+        [data-theme="dark"] .settings-side-item.active {
+            background: #ffffff;
+            color: #1c1c1e;
+        }
+
+        .settings-body {
+            flex: 1;
+            min-width: 0;
+            overflow-y: auto;
+            padding: 18px 20px 24px;
+            scrollbar-gutter: stable;
+        }
+
+        @media (max-width: 680px) {
+            .settings-main { flex-direction: column; }
+            .settings-side {
+                width: auto;
+                flex-direction: row;
+                align-items: center;
+                gap: 6px;
+                padding: 8px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                overflow-x: auto;
+            }
+            /* 窄屏下导航就是一行按钮，标题和底部提示都让位 */
+            .settings-side-head { padding: 0; flex: 0 0 auto; }
+            .settings-side-title { display: none; }
+            .settings-side-note { display: none; }
+            .settings-side-item {
+                flex: 1; text-align: center; white-space: nowrap;
+                padding: 8px 10px;
+            }
         }
 
         .config-card {
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
-            padding: 12px; margin-bottom: 8px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
             background: var(--bg-primary);
-            transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+            box-shadow: var(--shadow);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
         .config-card.active {
             border-color: var(--accent);
@@ -2757,11 +3071,24 @@
             box-shadow: 0 0 0 3px var(--accent-soft);
         }
         .config-card-header {
-            display: flex; align-items: center; justify-content: space-between;
-            margin-bottom: 8px;
+            display: flex; align-items: flex-start; justify-content: space-between;
+            gap: 10px;
         }
-        .config-card-name { font-size: 15px; font-weight: 600; }
-        .config-card-meta { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+        .config-card-name { font-size: 14px; font-weight: 600; letter-spacing: -0.1px; }
+        .config-card-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; line-height: 1.5; }
+        .config-card-header .config-badge {
+            flex-shrink: 0; max-width: 150px;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        /* 卡片头部右侧：徽标与操作按钮同一行，卡片不再被撑高 */
+        .card-head-right {
+            display: flex; align-items: center; gap: 8px;
+            flex-shrink: 0;
+        }
+        .channel-card-actions {
+            margin-top: 0; flex-wrap: wrap;
+            justify-content: flex-end; max-width: 260px;
+        }
         .config-badge {
             font-size: 11px; padding: 3px 10px;
             border-radius: 10px; font-weight: 500;
@@ -2781,12 +3108,17 @@
         .config-btn {
             padding: 6px 16px; border: 1px solid var(--border);
             background: var(--bg-secondary); color: var(--text-primary);
-            font-size: 13px; border-radius: 10px; cursor: pointer;
+            font-size: 13px; border-radius: var(--radius); cursor: pointer;
             transition: all var(--transition);
         }
         .config-btn:hover { background: var(--bg-hover); }
         .config-btn.danger { color: var(--error); border-color: var(--error); }
         .config-btn.danger:hover { background: var(--error); color: white; }
+        .config-btn.primary {
+            background: var(--text-primary); color: var(--bg-primary);
+            border-color: var(--text-primary);
+        }
+        .config-btn.primary:hover { opacity: 0.85; background: var(--text-primary); }
 
         .add-config-btn {
             width: 100%; padding: 12px; margin-top: 8px;
@@ -2830,6 +3162,15 @@
         .form-group .hint {
             font-size: 12px; color: var(--text-muted); margin-top: 4px;
         }
+        /* 表单内的复选框：不要继承 input 的 100% 宽度 */
+        .form-group input[type="checkbox"] {
+            width: auto; padding: 0; margin: 0; accent-color: var(--accent);
+        }
+        .form-check {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 13px; color: var(--text-secondary);
+            cursor: pointer; margin-bottom: 0;
+        }
         .form-actions {
             display: flex; gap: 8px; justify-content: flex-end;
             margin-top: 16px;
@@ -2853,6 +3194,290 @@
         }
         .form-btn.secondary:hover {
             background: var(--bg-hover);
+        }
+
+        /* ===== 设置：渠道与项目模型 ===== */
+        .settings-pane-head {
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .settings-pane-title {
+            font-size: 15px; font-weight: 600; letter-spacing: -0.2px;
+        }
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .settings-grid .config-card {
+            margin-bottom: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .settings-grid .config-card.expanded { grid-column: 1 / -1; }
+        .settings-grid .settings-select { max-width: 520px; }
+        .config-card .config-form {
+            border: none; background: transparent;
+            padding: 0; margin: 12px 0 0;
+            max-width: 520px;
+            animation: none;
+        }
+        @media (max-width: 760px) {
+            .settings-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ===== 通用自定义下拉选择框（替代原生 select 的展示样式，全局复用） ===== */
+        .kselect {
+            position: relative;
+            display: inline-block;
+            width: auto;
+            max-width: 100%;
+            outline: none;
+        }
+        /* 需要撑满父容器宽度的场景（设置表单内的下拉），显式声明 */
+        .form-group .kselect,
+        .settings-grid .kselect {
+            display: block;
+            width: 100%;
+        }
+        .kselect.disabled { opacity: 0.5; pointer-events: none; }
+        .kselect-trigger {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            min-width: 110px;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color var(--transition), box-shadow var(--transition);
+        }
+        .kselect-trigger:hover { border-color: var(--text-secondary); }
+        .kselect:focus-within .kselect-trigger {
+            border-color: var(--text-secondary);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+        .kselect-label {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+        .kselect-arrow {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+            color: var(--text-muted);
+            transition: transform var(--transition);
+        }
+        .kselect:focus-within .kselect-arrow { transform: rotate(180deg); }
+        .kselect-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            width: 100%;
+            min-width: 180px;
+            max-height: 280px;
+            overflow-y: auto;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: 4px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-4px);
+            transition: all 0.15s ease;
+            z-index: 50;
+        }
+        .kselect:focus-within .kselect-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .kselect-group-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            padding: 6px 10px 2px;
+        }
+        .kselect-option {
+            padding: 7px 10px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            border-radius: calc(var(--radius) - 1px);
+            cursor: pointer;
+            transition: background 0.1s ease, color 0.1s ease;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .kselect-option:hover { background: var(--bg-hover); color: var(--text-primary); }
+        .kselect-option.active { background: var(--bg-tertiary); color: var(--text-primary); font-weight: 500; }
+        .kselect-option.disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+
+        /* ===== 分段控制器（用于外观模式等二选一/三选一场景） ===== */
+        .seg-control {
+            display: inline-flex;
+            background: var(--bg-tertiary);
+            padding: 3px;
+            border-radius: var(--radius-lg);
+            gap: 2px;
+        }
+        .seg-btn {
+            padding: 6px 16px;
+            font-size: 13px;
+            font-weight: 400;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: calc(var(--radius-lg) - 2px);
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: inherit;
+        }
+        .seg-btn:hover:not(.active) { color: var(--text-primary); }
+        .seg-btn.active {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-weight: 500;
+            box-shadow: var(--shadow);
+        }
+        .settings-select {
+            width: 100%; padding: 8px 10px; margin-top: 12px;
+            border: 1px solid var(--border); border-radius: var(--radius);
+            background: var(--bg-secondary); color: var(--text-primary);
+            font-size: 13px; outline: none;
+        }
+        .settings-select:focus {
+            border-color: var(--text-secondary);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+        .model-card-foot {
+            margin-top: auto; padding-top: 10px;
+            display: flex; justify-content: flex-end;
+        }
+        .link-btn {
+            border: none; background: transparent; color: var(--text-secondary);
+            font-size: 12px; padding: 2px 4px; cursor: pointer;
+            border-radius: 6px; transition: color var(--transition);
+        }
+        .link-btn:hover { color: var(--text-primary); }
+        /* 卡片头部的「参数」入口：做成可点的胶囊，避免看起来像游离文字 */
+        .card-head-right .link-btn {
+            border: 1px solid var(--border);
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--bg-secondary);
+        }
+        .card-head-right .link-btn:hover {
+            border-color: var(--text-muted);
+            background: var(--bg-hover);
+        }
+        .config-actions.end { justify-content: flex-end; }
+        .settings-body .config-btn {
+            padding: 5px 12px; font-size: 12px; border-radius: 8px;
+        }
+        .settings-body .config-btn.danger {
+            background: transparent;
+        }
+        .settings-body .config-btn.danger:hover {
+            background: var(--error); color: white; border-color: var(--error);
+        }
+        .channel-models {
+            display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
+        }
+        .model-chip {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 8px; border: 1px solid var(--border);
+            border-radius: 8px; font-size: 12px;
+            color: var(--text-secondary); background: var(--bg-secondary);
+        }
+        .model-chip button {
+            border: none; background: transparent; color: var(--text-muted);
+            cursor: pointer; font-size: 13px; line-height: 1; padding: 0;
+        }
+        .model-chip button:hover { color: var(--error); }
+        .settings-empty {
+            text-align: center; padding: 28px 16px;
+            color: var(--text-muted); font-size: 13px;
+        }
+        .pick-toolbar {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 10px; flex-wrap: wrap;
+        }
+        .pick-toolbar input[type="text"] {
+            flex: 1; min-width: 160px; padding: 8px 10px;
+            border: 1px solid var(--border); border-radius: var(--radius);
+            background: var(--bg-secondary); color: var(--text-primary);
+            font-size: 13px; outline: none;
+        }
+        .pick-toolbar select {
+            flex: 1; min-width: 160px; padding: 8px 10px;
+            border: 1px solid var(--border); border-radius: var(--radius);
+            background: var(--bg-secondary); color: var(--text-primary);
+            font-size: 13px; outline: none;
+        }
+        .pick-toolbar .kselect {
+            flex: 1; min-width: 160px; display: block;
+        }
+        .pick-all {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 13px; color: var(--text-secondary);
+            cursor: pointer; white-space: nowrap;
+        }
+        .provider-pick-group { margin-bottom: 18px; }
+        .provider-pick-group-title {
+            font-size: 12px; color: var(--text-muted); margin-bottom: 8px;
+        }
+        .provider-pick-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 8px;
+        }
+        .provider-pick-item {
+            display: flex; flex-direction: column; gap: 4px;
+            padding: 10px 12px; text-align: left; cursor: pointer;
+            border: 1px solid var(--border); border-radius: var(--radius);
+            background: var(--bg-secondary); color: var(--text-primary);
+            font-family: inherit;
+        }
+        .provider-pick-item:hover { border-color: var(--accent); }
+        .provider-pick-item.custom { border-style: dashed; }
+        .provider-pick-name { font-size: 13px; }
+        .provider-pick-meta { font-size: 11px; color: var(--text-muted); }
+        .provider-selected {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius);
+            background: var(--bg-secondary); font-size: 13px;
+        }
+        .pick-list {
+            max-height: 320px; overflow-y: auto;
+            border: 1px solid var(--border); border-radius: var(--radius-lg);
+            background: var(--bg-primary);
+        }
+        .pick-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 12px; border-bottom: 1px solid var(--border);
+            font-size: 13px; cursor: pointer;
+        }
+        .pick-item:last-child { border-bottom: none; }
+        .pick-item:hover { background: var(--bg-hover); }
+        .pick-item.added { opacity: 0.55; cursor: default; }
+        .pick-model {
+            flex: 1; font-size: 12px; color: var(--text-primary);
+            word-break: break-all;
+        }
+        .pick-owner { font-size: 11px; color: var(--text-muted); }
+        .pick-footer {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-top: 12px; gap: 8px;
         }
 
         /* ===== 任务状态栏 ===== */
@@ -3215,24 +3840,24 @@
 </head>
 <body>
     <!-- 侧边栏 -->
-    <div class="sidebar">
+    <div class="sidebar" id="sidebarEl">
         <div class="sidebar-header">
             <div class="logo" onclick="toggleTheme()" title="点击切换主题" style="cursor: pointer;">
                 <div class="logo-icon" id="logoIcon"></div>
                 <span>Kino</span>
             </div>
             <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" title="收起/展开侧边栏">
-                <span id="sidebarToggleIcon">☰</span>
+                <span id="sidebarToggleIcon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></span>
             </button>
         </div>
         <button class="new-chat-btn" onclick="newChat()">
-            + 新建对话
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:0;"><path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"/><path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415"/><path d="M16 5l3 3"/></svg>新建对话
         </button>
         <button class="new-chat-btn library-view-btn" id="libraryViewBtn" onclick="showLibraryView()">
-            🎬 视频库
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:0;"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>项目
         </button>
         <button class="new-chat-btn library-view-btn" id="skillViewBtn" onclick="showSkillView()">
-            🧩 技能
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:0;"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg>技能
         </button>
         <div class="chat-list" id="chatList">
             <div style="padding: 40px 20px; text-align: center; color: var(--text-muted); font-size: 13px;">
@@ -3241,29 +3866,31 @@
         </div>
 
         <div class="sidebar-footer">
-            <button class="settings-entry-btn" onclick="openSettings()">⚙️ 模型配置</button>
+            <button class="settings-entry-btn" onclick="openSettings()"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>设置</button>
             <div style="margin-top: 8px;">Kino v1.0</div>
         </div>
     </div>
+    <div class="sidebar-resize-handle" id="sidebarResizeHandle" title="拖拽调整宽度"></div>
 
     <!-- 主区域（聊天） -->
     <div class="main welcome-mode" id="mainArea">
-        <div class="main-header">
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <button class="sidebar-toggle" id="headerSidebarToggle" onclick="toggleSidebar()" title="收起/展开侧边栏" style="display: none;">
-                    <span>☰</span>
-                </button>
-                <div class="main-title" id="mainTitle">Kino</div>
-            </div>
-            <div class="header-actions">
-                <button class="header-btn" onclick="clearCurrentChat()" title="清空当前对话">清空</button>
-            </div>
-        </div>
+        <div class="main-title" id="mainTitle" style="display:none;">Kino</div>
 
-        <!-- 视图切换标签（选中会话后显示） -->
-        <div class="view-tabs" id="viewTabs">
-            <div class="view-tab active" data-view="chat" onclick="switchView('chat')">💬 对话</div>
-            <div class="view-tab" data-view="materials" onclick="switchView('materials')">📎 素材库 <span id="materialsTabCount"></span></div>
+        <!-- 顶部条：侧边栏展开按钮（收起时显示）+ 视图切换标签（选中会话后显示） -->
+        <div class="main-topbar" id="mainTopbar">
+            <button class="sidebar-toggle" id="headerSidebarToggle" onclick="toggleSidebar()" title="收起/展开侧边栏" style="display: none;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg>
+            </button>
+            <div class="view-tabs" id="viewTabs">
+                <div class="view-tab active" data-view="chat" onclick="switchView('chat')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+                    对话
+                </div>
+                <div class="view-tab" data-view="materials" onclick="switchView('materials')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 6 1.5-1.5a5 5 0 018.415 3.51A5 5 0 0119.5 11.5L18 13"/><path d="m13 18-1.5 1.5a5 5 0 01-8.415-3.51A5 5 0 014.5 12.5L6 11"/><path d="m9 15 6-6"/></svg>
+                    素材库 <span id="materialsTabCount"></span>
+                </div>
+            </div>
         </div>
 
         <!-- 任务状态栏（有任务时显示，切换会话后可恢复） -->
@@ -3275,22 +3902,29 @@
 
         <!-- 视频库视图 -->
         <div class="library-view" id="libraryView">
+            <div class="library-page-header">
+                <span class="library-page-count" id="libraryCount">共 0 项</span>
+                <button class="library-clear-all-btn" onclick="clearAllLibraryFolders()">清空</button>
+            </div>
             <div class="library-toolbar">
-                <span class="library-toolbar-count" id="libraryCount">0 项</span>
                 <input type="text" class="library-search" id="librarySearch" placeholder="搜索标题..." oninput="onLibrarySearch()">
-                <select class="library-filter" id="libraryTypeFilter" onchange="onLibraryFilter()">
-                    <option value="">全部类型</option>
-                    <option value="video">视频</option>
-                    <option value="image">图片</option>
-                    <option value="audio">音频</option>
-                </select>
-                <select class="library-filter" id="libraryStatusFilter" onchange="onLibraryFilter()">
-                    <option value="">全部状态</option>
-                    <option value="completed">已完成</option>
-                    <option value="generating">生成中</option>
-                    <option value="failed">失败</option>
-                </select>
-                <button class="library-select-toggle" id="librarySelectToggle" onclick="toggleSelectMode()">选择</button>
+                <div class="library-select-wrapper">
+                    <select class="library-filter" id="libraryTypeFilter" onchange="onLibraryFilter()">
+                        <option value="">全部类型</option>
+                        <option value="video">视频</option>
+                        <option value="image">图片</option>
+                        <option value="audio">音频</option>
+                    </select>
+                </div>
+                <div class="library-select-wrapper">
+                    <select class="library-filter" id="libraryStatusFilter" onchange="onLibraryFilter()">
+                        <option value="">全部状态</option>
+                        <option value="completed">已完成</option>
+                        <option value="generating">生成中</option>
+                        <option value="failed">失败</option>
+                    </select>
+                </div>
+                <button class="library-select-toggle" id="librarySelectToggle" onclick="toggleSelectMode()">筛选</button>
             </div>
             <div class="library-batch-bar" id="libraryBatchBar">
                 <span class="library-batch-count" id="libraryBatchCount">已选择 0 项</span>
@@ -3364,7 +3998,6 @@
                 <div class="selected-skills-bar" id="welcomeSelectedSkillsBar"></div>
                 <!-- 输入行：技能按钮 + 输入框 + 发送按钮 -->
                 <div class="input-row">
-                    <button class="skill-add-btn" id="welcomeSkillAddBtn" onclick="toggleSkillPopup()" title="添加技能">+</button>
                     <textarea
                         class="welcome-input"
                         id="welcomeInput"
@@ -3373,9 +4006,12 @@
                         oninput="autoResize(this)"
                         onkeydown="handleWelcomeKeyDown(event)"
                     ></textarea>
-                    <button class="send-btn" id="welcomeSendBtn" onclick="sendWelcomeMessage()" title="发送">
-                        ↑
-                    </button>
+                    <div class="input-toolbar">
+                        <button class="skill-add-btn" id="welcomeSkillAddBtn" onclick="toggleSkillPopup()" title="添加技能"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg></button>
+                        <button class="send-btn" id="welcomeSendBtn" onclick="sendWelcomeMessage()" title="发送">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.03 15.76a3 3 0 00-1.8-1.8l-5.71-2.08a1 1 0 01.1-1.8l17-7a1 1 0 011.3 1.3l-7 17a1 1 0 01-1.86-.04z"/><path d="M20.7 3.3 9.34 14.66"/></svg>
+                        </button>
+                    </div>
                 </div>
             </div>
             <div class="welcome-suggestions">
@@ -3415,17 +4051,8 @@
 
         <!-- 素材面板 -->
         <div class="materials-panel" id="materialsPanel">
-            <div class="materials-header">
-                <h3>📁 素材库</h3>
-                <button class="materials-upload-btn" onclick="document.getElementById('materialFileInput').click()">+ 上传素材</button>
-                <input type="file" id="materialFileInput" style="display:none" multiple onchange="uploadMaterials(this.files)" accept="image/*,video/*,.txt,.md,.json">
-            </div>
+            <input type="file" id="materialFileInput" style="display:none" multiple onchange="uploadMaterials(this.files)" accept="image/*,video/*,.txt,.md,.json">
             <div class="materials-body" id="materialsBody">
-                <div class="upload-zone" id="uploadZone" onclick="document.getElementById('materialFileInput').click()">
-                    <div class="upload-zone-icon">📎</div>
-                    <div class="upload-zone-text">点击或拖拽文件到此处上传</div>
-                    <div class="upload-zone-hint">支持图片、视频、文本文件</div>
-                </div>
                 <div id="materialsList"></div>
             </div>
         </div>
@@ -3454,7 +4081,6 @@
                 </div>
                 <!-- 输入行：技能按钮 + 输入框 + 发送按钮 -->
                 <div class="input-row">
-                    <button class="skill-add-btn" id="skillAddBtn" onclick="toggleSkillPopup()" title="添加技能">+</button>
                     <textarea
                         class="chat-input"
                         id="chatInput"
@@ -3463,9 +4089,12 @@
                         oninput="autoResize(this)"
                         onkeydown="handleKeyDown(event)"
                     ></textarea>
-                    <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="发送">
-                        ↑
-                    </button>
+                    <div class="input-toolbar">
+                        <button class="skill-add-btn" id="skillAddBtn" onclick="toggleSkillPopup()" title="添加技能"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg></button>
+                        <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="发送">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.03 15.76a3 3 0 00-1.8-1.8l-5.71-2.08a1 1 0 01.1-1.8l17-7a1 1 0 011.3 1.3l-7 17a1 1 0 01-1.86-.04z"/><path d="M20.7 3.3 9.34 14.66"/></svg>
+                        </button>
+                    </div>
                 </div>
             </div>
             <div class="input-hint">Kino 可能会产生不准确的信息，请核实重要内容</div>
@@ -3478,20 +4107,10 @@
     <!-- 设置模态框 -->
     <div class="settings-modal" id="settingsModal">
         <div class="settings-content">
-            <div class="settings-header">
-                <h2>模型配置</h2>
-                <button class="settings-close" onclick="closeSettings()">×</button>
-            </div>
-            <div class="settings-body">
-                <div class="settings-tabs">
-                    <button class="settings-tab active" data-cat="llm" onclick="switchSettingsTab('llm')">LLM 大模型</button>
-                    <button class="settings-tab" data-cat="image" onclick="switchSettingsTab('image')">文生图</button>
-                    <button class="settings-tab" data-cat="video" onclick="switchSettingsTab('video')">文生视频</button>
-                    <button class="settings-tab" data-cat="tts" onclick="switchSettingsTab('tts')">TTS 语音</button>
-                </div>
-                <div id="settingsConfigList"></div>
-                <div id="settingsFormContainer"></div>
-                <button class="add-config-btn" id="addConfigBtn" onclick="showAddForm()">+ 添加配置</button>
+            <button class="settings-close" id="settingsCloseBtn" onclick="closeSettings()" title="关闭">×</button>
+            <div class="settings-main">
+                <nav class="settings-side" id="settingsNav"></nav>
+                <div class="settings-body" id="settingsPane"></div>
             </div>
         </div>
     </div>
@@ -3503,6 +4122,70 @@
 
     <script>
         let currentSessionId = null;
+
+        // ===== 通用下拉选择框增强：把原生 <select> 包装成自定义风格的下拉菜单 =====
+        // 用法：某个区域渲染完包含 <select> 的 HTML 后，调用 enhanceSelects(container) 即可，
+        // 原生 select 的 id/onchange 逻辑保持不变，无需逐个改造调用方代码。
+        function enhanceSelects(root) {
+            const scope = root || document;
+            const selects = scope.querySelectorAll('select:not(.kselect-skip)');
+            selects.forEach(sel => {
+                if (sel.closest('.kselect')) return; // 已经增强过
+                const wrap = document.createElement('div');
+                wrap.className = 'kselect' + (sel.disabled ? ' disabled' : '');
+                wrap.tabIndex = sel.disabled ? -1 : 0;
+
+                const trigger = document.createElement('div');
+                trigger.className = 'kselect-trigger';
+                const labelSpan = document.createElement('span');
+                labelSpan.className = 'kselect-label';
+                trigger.appendChild(labelSpan);
+                trigger.insertAdjacentHTML('beforeend',
+                    '<svg class="kselect-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>');
+
+                const menu = document.createElement('div');
+                menu.className = 'kselect-menu';
+
+                function renderOptionNode(optionEl) {
+                    const opt = document.createElement('div');
+                    opt.className = 'kselect-option' + (optionEl.selected ? ' active' : '') + (optionEl.disabled ? ' disabled' : '');
+                    opt.textContent = optionEl.textContent;
+                    opt.dataset.value = optionEl.value;
+                    opt.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (optionEl.disabled) return;
+                        sel.value = optionEl.value;
+                        labelSpan.textContent = optionEl.textContent;
+                        menu.querySelectorAll('.kselect-option').forEach(o => o.classList.remove('active'));
+                        opt.classList.add('active');
+                        sel.dispatchEvent(new Event('change', {bubbles: true}));
+                        wrap.blur();
+                    });
+                    return opt;
+                }
+
+                Array.from(sel.children).forEach(child => {
+                    if (child.tagName === 'OPTGROUP') {
+                        const groupLabel = document.createElement('div');
+                        groupLabel.className = 'kselect-group-label';
+                        groupLabel.textContent = child.label;
+                        menu.appendChild(groupLabel);
+                        Array.from(child.children).forEach(optionEl => menu.appendChild(renderOptionNode(optionEl)));
+                    } else if (child.tagName === 'OPTION') {
+                        menu.appendChild(renderOptionNode(child));
+                    }
+                });
+
+                const selectedOption = sel.options[sel.selectedIndex];
+                labelSpan.textContent = selectedOption ? selectedOption.textContent : '请选择';
+
+                sel.style.display = 'none';
+                sel.parentNode.insertBefore(wrap, sel);
+                wrap.appendChild(trigger);
+                wrap.appendChild(menu);
+                wrap.appendChild(sel);
+            });
+        }
         let chatWs = null;
         let chatWsMap = {}; // 每个会话独立的 WebSocket 连接（支持多会话并行）
         let allChatSessions = []; // 缓存所有会话列表（用于视频库文件夹标题查找）
@@ -3510,20 +4193,56 @@
         let messageQueue = []; // 运行中排队的消息
         let streamingContent = ''; // 流式内容累积器
         let sessionResponding = {}; // 记录每个会话是否正在响应
+        let materialsCache = {}; // 最近一次加载的素材列表（按分类），供编辑弹窗查数据
 
         // ===== 主题切换（点击 Logo 触发） =====
         function toggleTheme() {
             const html = document.documentElement;
             const current = html.getAttribute('data-theme');
             const next = current === 'dark' ? 'light' : 'dark';
-            html.setAttribute('data-theme', next);
-            localStorage.setItem('theme', next);
-            showToast(next === 'dark' ? '已切换到深色模式' : '已切换到浅色模式', 'success');
+            setThemeMode(next, true);
+        }
+
+        // mode: 'light' | 'dark' | 'system'
+        function setThemeMode(mode, toast) {
+            localStorage.setItem('themeMode', mode);
+            const resolved = mode === 'system'
+                ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+                : mode;
+            document.documentElement.setAttribute('data-theme', resolved);
+            if (toast) {
+                const labels = {light: '浅色模式', dark: '深色模式', system: '跟随系统'};
+                showToast(`已切换到${labels[mode] || mode}`, 'success');
+            }
+            if (document.getElementById('settingsModal') && document.getElementById('settingsModal').classList.contains('visible') && settingsTab === 'appearance') {
+                renderSettings();
+            }
         }
 
         (function initTheme() {
-            const saved = localStorage.getItem('theme') || 'light';
-            document.documentElement.setAttribute('data-theme', saved);
+            const savedMode = localStorage.getItem('themeMode') || localStorage.getItem('theme') || 'light';
+            setThemeMode(savedMode, false);
+            if (window.matchMedia) {
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                    if ((localStorage.getItem('themeMode') || 'light') === 'system') setThemeMode('system', false);
+                });
+            }
+        })();
+
+        // ===== 语言设置（界面语言，持久化到 localStorage） =====
+        const APP_LANGUAGES = [
+            {value: 'zh-CN', label: '简体中文'},
+            {value: 'en', label: 'English'},
+        ];
+        function setLanguage(lang) {
+            localStorage.setItem('lang', lang);
+            document.documentElement.setAttribute('lang', lang);
+            showToast(lang === 'en' ? 'Language set to English' : '语言已设为简体中文', 'success');
+            if (settingsTab === 'appearance') renderSettings();
+        }
+        (function initLanguage() {
+            const saved = localStorage.getItem('lang') || 'zh-CN';
+            document.documentElement.setAttribute('lang', saved);
         })();
 
         // ===== 侧边栏收缩/展开 =====
@@ -3543,10 +4262,68 @@
             }
         }
 
+        // ===== 侧边栏宽度拖拽调节 =====
+        (function setupSidebarResize() {
+            const SIDEBAR_MIN_WIDTH = 200;
+            const SIDEBAR_MAX_WIDTH = 480;
+
+            function applySidebarWidth(width) {
+                const sidebar = document.getElementById('sidebarEl');
+                if (!sidebar) return;
+                sidebar.style.width = width + 'px';
+                sidebar.style.minWidth = width + 'px';
+            }
+
+            // 启动时恢复上次保存的宽度
+            const saved = parseInt(localStorage.getItem('sidebarWidth') || '', 10);
+            if (saved && saved >= SIDEBAR_MIN_WIDTH && saved <= SIDEBAR_MAX_WIDTH) {
+                applySidebarWidth(saved);
+            }
+
+            const handle = document.getElementById('sidebarResizeHandle');
+            const sidebar = document.getElementById('sidebarEl');
+            if (handle && sidebar) {
+
+                let dragging = false;
+                let startX = 0;
+                let startWidth = 0;
+
+                handle.addEventListener('mousedown', (e) => {
+                    if (sidebar.classList.contains('collapsed')) return;
+                    dragging = true;
+                    startX = e.clientX;
+                    startWidth = sidebar.getBoundingClientRect().width;
+                    sidebar.classList.add('resizing');
+                    handle.classList.add('active');
+                    document.body.style.cursor = 'col-resize';
+                    document.body.style.userSelect = 'none';
+                    e.preventDefault();
+                });
+
+                document.addEventListener('mousemove', (e) => {
+                    if (!dragging) return;
+                    let newWidth = startWidth + (e.clientX - startX);
+                    newWidth = Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, newWidth));
+                    applySidebarWidth(newWidth);
+                });
+
+                document.addEventListener('mouseup', () => {
+                    if (!dragging) return;
+                    dragging = false;
+                    sidebar.classList.remove('resizing');
+                    handle.classList.remove('active');
+                    document.body.style.cursor = '';
+                    document.body.style.userSelect = '';
+                    const finalWidth = Math.round(sidebar.getBoundingClientRect().width);
+                    localStorage.setItem('sidebarWidth', String(finalWidth));
+                });
+            }
+        })();
+
         // ===== 输入框自适应高度 =====
         function autoResize(textarea) {
             textarea.style.height = 'auto';
-            textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+            textarea.style.height = Math.min(textarea.scrollHeight, 240) + 'px';
         }
 
         function handleKeyDown(event) {
@@ -3818,7 +4595,7 @@
             } else {
                 // 恢复发送按钮
                 btn.classList.remove('stop-mode');
-                btn.innerHTML = '↑';
+                btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.03 15.76a3 3 0 00-1.8-1.8l-5.71-2.08a1 1 0 01.1-1.8l17-7a1 1 0 011.3 1.3l-7 17a1 1 0 01-1.86-.04z"/><path d="M20.7 3.3 9.34 14.66"/></svg>';
                 btn.title = '发送';
                 btn.onclick = sendMessage;
                 btn.style.opacity = '1';
@@ -4373,19 +5150,18 @@
                 return `
                     <div class="project-tree-item ${isExpanded ? 'expanded' : ''}" data-session="${s.id}">
                         <div class="project-folder ${isActive ? 'active' : ''}" onclick="toggleProject('${s.id}')">
-                            <span class="folder-arrow">▶</span>
-                            <span class="folder-icon">📁</span>
-                            <span class="folder-title">${s.title}</span>
+                            <span class="folder-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2"/><circle cx="14" cy="15" r="1"/></svg></span>
+                            <span class="folder-title">${escapeHtml(s.title)}</span>
                             <button class="folder-delete" onclick="deleteChat(event, '${s.id}')" title="删除项目">×</button>
                         </div>
                         <div class="project-children">
                             <div class="tree-child ${chatChildActive ? 'active' : ''}" onclick="selectChatView('${s.id}')">
-                                <span class="child-icon">💬</span>
+                                <span class="child-icon"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></span>
                                 <span class="child-title">对话</span>
                                 <span class="child-count">${msgsCount}</span>
                             </div>
                             <div class="tree-child ${matChildActive ? 'active' : ''}" onclick="selectMaterialsView('${s.id}')">
-                                <span class="child-icon">📎</span>
+                                <span class="child-icon"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 6 1.5-1.5a5 5 0 018.415 3.51A5 5 0 0119.5 11.5L18 13"/><path d="m13 18-1.5 1.5a5 5 0 01-8.415-3.51A5 5 0 014.5 12.5L6 11"/><path d="m9 15 6-6"/></svg></span>
                                 <span class="child-title">素材库</span>
                                 <span class="child-count">${matCount}</span>
                             </div>
@@ -4480,6 +5256,7 @@
                 const resp = await fetch(`/api/chat/sessions/${currentSessionId}/materials`);
                 const data = await resp.json();
                 if (data.success) {
+                    materialsCache = data.materials || {};
                     renderMaterials(data.materials, data.total);
                     updateMaterialsTabCount(data.total);
                 }
@@ -4504,58 +5281,59 @@
                 { key: 'other', icon: '📦', label: '其他' },
             ];
 
-            if (total === 0) {
-                container.innerHTML = `
-                    <div class="materials-empty">
-                        <div class="materials-empty-icon">📂</div>
-                        <div>素材库为空</div>
-                        <div style="font-size:12px;margin-top:4px;">上传素材后，Agent 生成视频时会自动参考</div>
+            const addCardHtml = `
+                <div class="material-card material-add-card" onclick="document.getElementById('materialFileInput').click()" title="添加素材">
+                    <div class="material-add-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
                     </div>
-                `;
-                return;
-            }
+                    <div class="material-add-text">添加素材</div>
+                </div>
+            `;
 
-            let html = '';
+            // 所有分类的素材合并进同一个网格，加号卡片始终排第一，其余横向平铺
+            let cardsHtml = addCardHtml;
             for (const cat of categories) {
                 const files = materials[cat.key] || [];
-                if (files.length === 0) continue;
-
-                html += `
-                    <div class="materials-section">
-                        <div class="materials-section-title">
-                            ${cat.icon} ${cat.label}
-                            <span class="materials-section-count">(${files.length})</span>
-                        </div>
-                        <div class="materials-grid">
-                            ${files.map(f => renderMaterialCard(f)).join('')}
-                        </div>
-                    </div>
-                `;
+                cardsHtml += files.map(f => renderMaterialCard(f)).join('');
             }
-            container.innerHTML = html;
+            container.innerHTML = `<div class="materials-grid">${cardsHtml}</div>`;
         }
 
         function renderMaterialCard(file) {
             const ext = file.name.split('.').pop().toLowerCase();
             let preview = '';
             if (file.category === 'images') {
-                preview = `<img src="/api/chat/sessions/${currentSessionId}/materials/preview/${file.category}/${file.name}" alt="${file.name}" onerror="this.style.display='none';this.parentElement.textContent='🖼️'">`;
+                preview = `<img src="/api/chat/sessions/${currentSessionId}/materials/preview/${file.category}/${file.name}" alt="${escapeHtml(file.name)}" onerror="this.style.display='none';">`;
             } else if (file.category === 'videos') {
-                preview = `🎬`;
+                preview = `<video src="/api/chat/sessions/${currentSessionId}/materials/preview/${file.category}/${file.name}" muted preload="metadata"></video>`;
             } else if (file.category === 'text') {
-                preview = `📄`;
+                preview = `<span class="material-preview-ext">${escapeHtml(ext.toUpperCase())}</span>`;
             } else {
-                preview = `📦`;
+                preview = `<span class="material-preview-ext">${escapeHtml(ext.toUpperCase())}</span>`;
             }
 
+            const displayName = file.display_name || '';
+            const description = file.description || '';
+            const cat = file.category;
+            const name = escapeHtml(file.name);
             return `
-                <div class="material-card">
+                <div class="material-card" data-category="${cat}" data-filename="${name}">
                     <div class="material-preview">${preview}</div>
+                    <div class="material-divider">素材信息</div>
                     <div class="material-info">
-                        <div class="material-name" title="${file.name}">${file.name}</div>
+                        <div class="material-field">
+                            <label class="material-field-label"><span class="material-required">*</span>名称</label>
+                            <input class="material-name-input" type="text" value="${escapeHtml(displayName)}" placeholder="${name}"
+                                onchange="saveMaterialField('${cat}', '${name}', 'display_name', this.value)">
+                        </div>
+                        <div class="material-field">
+                            <label class="material-field-label">描述</label>
+                            <textarea class="material-desc-input" rows="3" placeholder="请输入素材描述…"
+                                onchange="saveMaterialField('${cat}', '${name}', 'description', this.value)">${escapeHtml(description)}</textarea>
+                        </div>
                         <div class="material-size">${formatSize(file.size)}</div>
                     </div>
-                    <button class="material-delete" onclick="deleteMaterial('${file.category}', '${file.name}')" title="删除">×</button>
+                    <button class="material-delete" onclick="deleteMaterial('${cat}', '${name}')" title="删除">×</button>
                 </div>
             `;
         }
@@ -4613,9 +5391,42 @@
             }
         }
 
+        // ===== 素材卡片：名称/描述直接编辑（无需弹窗） =====
+        async function saveMaterialField(category, filename, field, value) {
+            const cached = findMaterialInCache(category, filename) || {};
+            const payload = {
+                display_name: field === 'display_name' ? value.trim() : (cached.display_name || ''),
+                description: field === 'description' ? value.trim() : (cached.description || ''),
+            };
+            try {
+                const resp = await fetch(`/api/chat/sessions/${currentSessionId}/materials/${category}/${filename}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+                const data = await resp.json();
+                if (data.success) {
+                    if (cached) {
+                        cached.display_name = payload.display_name;
+                        cached.description = payload.description;
+                    }
+                    showToast('已保存', 'success');
+                } else {
+                    showToast(data.detail || '保存失败', 'error');
+                }
+            } catch (e) {
+                showToast('保存失败: ' + e.message, 'error');
+            }
+        }
+
+        function findMaterialInCache(category, filename) {
+            const list = (materialsCache && materialsCache[category]) || [];
+            return list.find(f => f.name === filename) || null;
+        }
+
         // ===== 拖拽上传 =====
         function setupDragDrop() {
-            const zone = document.getElementById('uploadZone');
+            const zone = document.getElementById('materialsBody');
             if (!zone) return;
 
             zone.addEventListener('dragover', (e) => {
@@ -4739,255 +5550,927 @@
         setInterval(refreshChatList, 10000);
         setupDragDrop();
 
-        // ===== 模型配置管理 =====
-        let settingsCurrentCat = 'llm';
-        let editingConfigId = null;
-        let modelsData = null;
+        // ===== 设置：渠道 + 项目模型 + 图传 =====
+        let settingsData = null;
+        let mediaHostConfig = {};         // 图传配置（secret 已打码）
+        let settingsTab = 'project';      // project | channels | media
+        let channelForm = null;           // null 或 {id: ''|渠道ID}
+        let pickState = null;             // 拉取上游模型的选择面板
 
-        const CATEGORY_LABELS = {
-            llm: 'LLM 大模型', image: '文生图', video: '文生视频', tts: 'TTS 语音',
+        const SETTINGS_CATEGORIES = [
+            {key: 'llm', label: '文本模型', hint: '对话、剧本、分镜与提示词'},
+            {key: 'image', label: '图片模型', hint: '关键帧与文生图'},
+            {key: 'video', label: '视频模型', hint: '图生视频与文生视频'},
+            {key: 'tts', label: '语音模型', hint: '旁白与配音'},
+        ];
+
+        // 设置页目录：新增一页只需在这里加一项，并实现对应的 render 函数
+        const SETTINGS_SECTIONS = [
+            {key: 'appearance', label: '外观和语言', render: () => renderAppearancePane()},
+            {key: 'channels', label: '渠道配置', render: () => renderChannelsPane()},
+            {key: 'project', label: '项目模型', render: () => renderProjectPane()},
+            {key: 'media', label: '图传', render: () => renderMediaHostPane()},
+        ];
+        // 渠道「接口类型」下拉：数据来自后端供应商目录（GET /api/settings → provider_catalog）
+        const LEGACY_PROVIDER_LABELS = {
+            openai_compatible: 'OpenAI 兼容',
+            anthropic: 'Anthropic (Claude)',
+            agnes: 'Agnes',
+            async_poll: '通用异步轮询',
+            sync: '通用同步接口',
+            edge_tts: 'Edge TTS',
         };
-        const PROVIDER_OPTIONS = {
-            llm: [{value: 'openai_compatible', label: 'OpenAI 兼容'}, {value: 'anthropic', label: 'Anthropic (Claude)'}],
-            image: [{value: 'openai_compatible', label: 'OpenAI 兼容'}, {value: 'agnes', label: 'Agnes'}],
-            video: [{value: 'agnes', label: 'Agnes（专用）'}, {value: 'async_poll', label: '通用异步轮询'}, {value: 'sync', label: '通用同步'}],
-            tts: [{value: 'edge_tts', label: 'Edge TTS（免费）'}, {value: 'openai_compatible', label: 'OpenAI 兼容'}, {value: 'agnes', label: 'Agnes'}],
+        const FALLBACK_PROVIDER_CATALOG = {
+            groups: [
+                {key: 'anthropic_messages', label: 'Anthropic Messages 兼容接口'},
+                {key: 'generation', label: '生成模型接口（文本、图片、视频、语音）'},
+                {key: 'custom', label: '自定义'},
+            ],
+            providers: [
+                {id: 'anthropic', label: 'Anthropic (Claude)', group: 'anthropic_messages', protocol: 'anthropic', base_url: 'https://api.anthropic.com', categories: ['llm']},
+                {id: 'openai_compatible', label: 'OpenAI 兼容', group: 'generation', protocol: 'openai', base_url: '', categories: ['llm', 'image', 'video', 'tts']},
+                {id: 'agnes', label: 'Agnes', group: 'generation', protocol: 'openai', base_url: 'https://apihub.agnes-ai.com/v1', categories: ['llm', 'image', 'video']},
+                {id: 'custom', label: '自定义供应商', group: 'custom', protocol: 'custom', base_url: '', categories: ['llm', 'image', 'video', 'tts']},
+            ],
+            protocols: [
+                {value: 'openai', label: 'OpenAI 兼容'},
+                {value: 'anthropic', label: 'Anthropic Messages'},
+                {value: 'comfyui', label: 'ComfyUI'},
+            ],
+        };
+        const PROVIDER_CATEGORY_NAMES = {llm: '文本', image: '图片', video: '视频', tts: '语音'};
+
+        function getProviderCatalog() {
+            return (settingsData && settingsData.provider_catalog) || FALLBACK_PROVIDER_CATALOG;
+        }
+
+        function providerSpec(id) {
+            return (getProviderCatalog().providers || []).find(p => p.id === id) || null;
+        }
+
+        function providerLabel(id, fallback) {
+            const spec = providerSpec(id);
+            if (spec) return spec.label;
+            return fallback || LEGACY_PROVIDER_LABELS[id] || id || '';
+        }
+
+        function providerProtocolLabel(value) {
+            const p = (getProviderCatalog().protocols || []).find(x => x.value === value);
+            return p ? p.label : (value || '');
+        }
+        const ADVANCED_FIELDS = {
+            llm: [],
+            image: ['default_size'],
+            video: ['default_width', 'default_height', 'default_duration',
+                    'default_frame_rate', 'default_num_frames', 'mode'],
+            tts: ['default_voice'],
         };
         const FIELD_LABELS = {
-            name: '配置名称', provider: 'Provider 类型', api_key: 'API Key',
-            base_url: 'Base URL', model: '模型名称', default_size: '默认尺寸',
+            default_size: '默认尺寸',
             default_width: '默认宽度', default_height: '默认高度',
             default_duration: '默认时长（秒）',
             default_num_frames: '默认帧数', default_frame_rate: '默认帧率',
             default_voice: '默认音色',
-            mode: '调用模式', create_path: '创建任务路径', poll_path: '轮询路径',
-            task_id_key: '任务ID字段名', status_key: '状态字段名',
-            done_value: '完成状态值', fail_value: '失败状态值', url_key: '视频URL字段名',
+            mode: '调用模式',
         };
         const FIELD_HINTS = {
-            api_key: '编辑时留空则不修改原值',
-            base_url: 'OpenAI 兼容: https://api.openai.com/v1 | Anthropic: https://api.anthropic.com | Agnes: https://apihub.agnes-ai.com/v1',
-            model: '如 gpt-4o / claude-sonnet-4-20250514 / agnes-image-2.1-flash',
-            default_voice: 'edge_tts: zh-CN-XiaoxiaoNeural / OpenAI: alloy/echo/fable/onyx/nova/shimmer',
-            mode: 'async_poll=异步轮询(先创建任务再轮询) | sync=同步(直接返回URL)',
-            create_path: '如 /videos 或 /v1/video_generation',
-            poll_path: '如 /videos/{task_id} 或 /query/video_generation (可用{task_id}占位)',
-            task_id_key: '创建任务响应中任务ID的JSON字段名，如 task_id / id',
-            status_key: '轮询响应中状态的JSON字段名，如 status / state',
-            done_value: '表示完成的值，如 completed / Success / SUCCEEDED',
-            fail_value: '表示失败的值，如 failed / Failed / FAILED',
-            url_key: '轮询响应中视频URL的JSON字段名，如 video_url / url / output',
+            default_size: '如 1024x1024、1280x720',
+            default_voice: 'edge_tts: zh-CN-XiaoxiaoNeural / OpenAI: alloy、echo、nova 等',
             default_duration: '视频默认时长（秒），模型可根据内容调整',
-        };
-        const CATEGORY_FIELDS = {
-            llm: ['name', 'provider', 'api_key', 'base_url', 'model'],
-            image: ['name', 'provider', 'api_key', 'base_url', 'model', 'default_size'],
-            video: ['name', 'provider', 'api_key', 'base_url', 'model',
-                    'default_width', 'default_height', 'default_duration', 'default_frame_rate', 'default_num_frames',
-                    'mode', 'create_path', 'poll_path', 'task_id_key', 'status_key', 'done_value', 'fail_value', 'url_key'],
-            tts: ['name', 'provider', 'api_key', 'base_url', 'model', 'default_voice'],
+            mode: 'async_poll=先创建任务再轮询 | sync=直接返回 URL',
         };
 
         async function openSettings() {
             document.getElementById('settingsModal').classList.add('visible');
-            await loadAllModels();
-            loadConfigs(settingsCurrentCat);
+            settingsTab = SETTINGS_SECTIONS[0].key;
+            channelForm = null;
+            pickState = null;
+            providerPickState = null;
+            await loadSettings();
+            renderSettings();
         }
 
         function closeSettings() {
             document.getElementById('settingsModal').classList.remove('visible');
-            hideForm();
+            channelForm = null;
+            pickState = null;
+            providerPickState = null;
         }
 
-        async function loadAllModels() {
+        function switchSettingsTab(tab) {
+            settingsTab = tab;
+            channelForm = null;
+            pickState = null;
+            providerPickState = null;
+            renderSettings();
+        }
+
+        async function loadSettings() {
             try {
-                const resp = await fetch('/api/models');
-                modelsData = await resp.json();
+                const [settingsResp, mediaResp] = await Promise.all([
+                    fetch('/api/settings'),
+                    fetch('/api/media-host'),
+                ]);
+                settingsData = await settingsResp.json();
+                const media = await mediaResp.json();
+                mediaHostConfig = (media && media.config) || {};
             } catch (e) {
-                showToast('加载配置失败', 'error');
+                showToast('加载设置失败', 'error');
             }
         }
 
-        function switchSettingsTab(cat) {
-            settingsCurrentCat = cat;
-            document.querySelectorAll('.settings-tab').forEach(tab => {
-                tab.classList.toggle('active', tab.dataset.cat === cat);
+        function renderSettings() {
+            const pane = document.getElementById('settingsPane');
+            const nav = document.getElementById('settingsNav');
+            if (!pane || !nav) return;
+
+            nav.innerHTML = `
+                <div class="settings-side-head">
+                    <span class="settings-side-title">设置</span>
+                </div>` + SETTINGS_SECTIONS.map(s => (
+                `<button class="settings-side-item ${s.key === settingsTab ? 'active' : ''}"
+                        data-tab="${s.key}" onclick="switchSettingsTab('${s.key}')">${s.label}</button>`
+            )).join('') + `<div class="settings-side-note">保存后立即生效<br>无需重启服务</div>`;
+
+            if (pickState) { pane.innerHTML = renderPickerPane(); enhanceSelects(pane); return; }
+            const section = SETTINGS_SECTIONS.find(s => s.key === settingsTab) || SETTINGS_SECTIONS[0];
+            pane.innerHTML = section.render();
+            enhanceSelects(pane);
+        }
+
+        // ---- 外观和语言 ----
+        function renderAppearancePane() {
+            const mode = localStorage.getItem('themeMode') || 'light';
+            const lang = localStorage.getItem('lang') || 'zh-CN';
+            const themeOpts = [
+                {value: 'light', label: '浅色'},
+                {value: 'dark', label: '深色'},
+                {value: 'system', label: '跟随系统'},
+            ];
+            const themeButtons = themeOpts.map(o => `
+                <button class="seg-btn ${mode === o.value ? 'active' : ''}" onclick="setThemeMode('${o.value}', true)">${o.label}</button>
+            `).join('');
+            const langOpts = APP_LANGUAGES.map(l =>
+                `<option value="${l.value}" ${lang === l.value ? 'selected' : ''}>${escapeHtml(l.label)}</option>`
+            ).join('');
+            return `
+                <div class="settings-pane-head">
+                    <div class="settings-pane-title">外观和语言</div>
+                </div>
+                <div class="config-card">
+                    <div class="config-card-header">
+                        <div>
+                            <div class="config-card-name">外观</div>
+                            <div class="config-card-meta">选择浅色、深色，或跟随系统设置自动切换</div>
+                        </div>
+                    </div>
+                    <div class="seg-control" style="margin-top:12px;">${themeButtons}</div>
+                </div>
+                <div class="config-card" style="margin-top:12px;">
+                    <div class="config-card-header">
+                        <div>
+                            <div class="config-card-name">语言</div>
+                            <div class="config-card-meta">界面显示语言</div>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top:12px; max-width:320px;">
+                        <select id="appearance_lang_select" onchange="setLanguage(this.value)">${langOpts}</select>
+                    </div>
+                </div>`;
+        }
+
+        // ---- 图传 ----
+        function renderMediaHostPane() {
+            const cfg = mediaHostConfig || {};
+            const provider = cfg.provider || 's3';
+            const ready = !!cfg.ready;
+            const badge = ready
+                ? '<span class="config-badge">已就绪</span>'
+                : `<span class="config-badge inactive">${cfg.enabled ? '配置不完整' : '未启用'}</span>`;
+            const missing = (cfg.missing || []).length
+                ? `<div class="hint" style="color:#d93a3a;">缺少：${escapeHtml((cfg.missing || []).join('、'))}</div>`
+                : '';
+
+            return `
+                <div class="settings-pane-head">
+                    <div class="settings-pane-title">图传</div>
+                </div>
+                <div class="config-card">
+                    <div class="config-card-header">
+                        <div>
+                            <div class="config-card-name">对象存储</div>
+                            <div class="config-card-meta">${provider === 'local' ? '本地目录 + 公网域名' : 'S3 兼容存储'}</div>
+                        </div>
+                        ${badge}
+                    </div>
+                    <div class="config-form" style="margin-top:12px;">
+                        <div class="form-group"><label>开关</label>
+                            <label class="form-check">
+                                <input type="checkbox" id="mh_enabled" ${cfg.enabled ? 'checked' : ''}> 开启图传
+                            </label>
+                            <div class="hint">关闭后所有换链逻辑自动回退到 base64，不会报错</div>
+                        </div>
+                        <div class="form-group"><label>存储类型</label>
+                            <select id="mh_provider" onchange="onMediaHostProviderChange()">
+                                <option value="s3" ${provider === 's3' ? 'selected' : ''}>S3 兼容（MinIO / R2 / AWS / COS / 七牛）</option>
+                                <option value="local" ${provider === 'local' ? 'selected' : ''}>本地目录 + 公网域名</option>
+                            </select>
+                        </div>
+                        <div id="mh_s3_fields" style="display:${provider === 's3' ? 'block' : 'none'};">
+                            <div class="form-group"><label>Endpoint</label>
+                                <input type="text" id="mh_endpoint" value="${escapeHtml(cfg.endpoint || '')}" placeholder="http://minio:9000 或 https://<account>.r2.cloudflarestorage.com">
+                            </div>
+                            <div class="form-group"><label>Region</label>
+                                <input type="text" id="mh_region" value="${escapeHtml(cfg.region || 'auto')}" placeholder="auto / us-east-1">
+                            </div>
+                            <div class="form-group"><label>Bucket</label>
+                                <input type="text" id="mh_bucket" value="${escapeHtml(cfg.bucket || '')}" placeholder="kino-media">
+                            </div>
+                            <div class="form-group"><label>AccessKey</label>
+                                <input type="text" id="mh_access_key" value="" placeholder="${cfg.has_access_key ? '已配置，留空不修改' : 'AK'}">
+                            </div>
+                            <div class="form-group"><label>SecretKey</label>
+                                <input type="password" id="mh_secret_key" value="" placeholder="${cfg.has_secret ? '已配置，留空不修改' : 'SK'}">
+                            </div>
+                            <div class="form-group"><label>寻址方式</label>
+                                <label class="form-check">
+                                    <input type="checkbox" id="mh_path_style" ${cfg.path_style ? 'checked' : ''}> Path-style（MinIO 需要，R2/AWS 一般关闭）
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group"><label>公网地址前缀</label>
+                            <input type="text" id="mh_public_base_url" value="${escapeHtml(cfg.public_base_url || '')}" placeholder="https://media.example.com">
+                            <div class="hint">对象 key 之前的完整前缀（含桶或 CDN 路径）。本地模式必填；S3 留空则返回 7 天预签名地址</div>
+                        </div>
+                        <div class="form-group"><label>对象前缀</label>
+                            <input type="text" id="mh_path_prefix" value="${escapeHtml(cfg.path_prefix || 'kino')}" placeholder="kino">
+                            <div class="hint">多实例共桶时用来隔离，最终 key 形如 kino/refs/2026/12/02/&lt;hash&gt;.png</div>
+                        </div>
+                        <div class="form-group"><label>单文件上限（MB）</label>
+                            <input type="number" id="mh_max_upload_mb" value="${Number(cfg.max_upload_mb || 512)}">
+                        </div>
+                        <div class="form-group"><label>预签名有效期（秒）</label>
+                            <input type="number" id="mh_url_ttl" value="${Number(cfg.url_ttl || 604800)}">
+                        </div>
+                        ${missing}
+                        <div class="form-actions">
+                            <button class="form-btn secondary" onclick="testMediaHost()">测试连接</button>
+                            <button class="form-btn primary" onclick="saveMediaHost()">保存</button>
+                        </div>
+                        <div id="mh_test_result" style="margin-top:12px;"></div>
+                    </div>
+                </div>`;
+        }
+
+        function onMediaHostProviderChange() {
+            const provider = (document.getElementById('mh_provider') || {}).value || 's3';
+            const box = document.getElementById('mh_s3_fields');
+            if (box) box.style.display = provider === 's3' ? 'block' : 'none';
+        }
+
+        function collectMediaHostForm() {
+            const val = id => {
+                const el = document.getElementById(id);
+                return el ? el.value : '';
+            };
+            return {
+                enabled: !!(document.getElementById('mh_enabled') || {}).checked,
+                provider: val('mh_provider') || 's3',
+                endpoint: val('mh_endpoint'),
+                region: val('mh_region'),
+                bucket: val('mh_bucket'),
+                access_key: val('mh_access_key'),
+                secret_key: val('mh_secret_key'),
+                public_base_url: val('mh_public_base_url'),
+                path_prefix: val('mh_path_prefix'),
+                path_style: !!(document.getElementById('mh_path_style') || {}).checked,
+                max_upload_mb: val('mh_max_upload_mb'),
+                url_ttl: val('mh_url_ttl'),
+            };
+        }
+
+        async function saveMediaHost(silent) {
+            const body = collectMediaHostForm();
+            try {
+                const resp = await fetch('/api/media-host', {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(body),
+                });
+                const data = await resp.json();
+                if (!resp.ok || data.success === false) {
+                    showToast(data.detail || '保存失败', 'error');
+                    return false;
+                }
+                mediaHostConfig = data.config || {};
+                if (!silent) {
+                    showToast('图传配置已保存', 'success');
+                    renderSettings();
+                }
+                return true;
+            } catch (e) {
+                showToast('保存失败: ' + e.message, 'error');
+                return false;
+            }
+        }
+
+        async function testMediaHost() {
+            const box = document.getElementById('mh_test_result');
+            if (box) box.innerHTML = '<div class="hint">正在保存并测试…</div>';
+            const saved = await saveMediaHost(true);
+            if (!saved) { if (box) box.innerHTML = ''; return; }
+            try {
+                const resp = await fetch('/api/media-host/test', {method: 'POST'});
+                const data = await resp.json();
+                const steps = data.steps || [];
+                const html = steps.map(s => (
+                    `<div class="hint" style="color:${s.ok ? '#1f9d55' : '#d93a3a'};">
+                        ${s.ok ? '✓' : '✗'} ${escapeHtml(s.name)}${s.detail ? '：' + escapeHtml(s.detail) : ''}
+                    </div>`
+                )).join('');
+                if (box) box.innerHTML = html || '<div class="hint">无返回</div>';
+                showToast(data.ok ? '图传连接正常' : '图传测试未通过', data.ok ? 'success' : 'error');
+            } catch (e) {
+                if (box) box.innerHTML = `<div class="hint" style="color:#d93a3a;">测试失败: ${escapeHtml(e.message)}</div>`;
+            }
+        }
+
+        // ---- 项目模型 ----
+        function channelFitsCategory(ch, category) {
+            const spec = providerSpec(ch.provider);
+            if (!spec || !spec.categories || !spec.categories.length) return true;
+            return spec.categories.includes(category);
+        }
+
+        function buildProjectOptions(category) {
+            const options = [];
+            const catData = (settingsData.categories || {})[category] || {};
+            const active = (catData.configs || []).find(c => c.id === catData.active_id);
+            (settingsData.channels || []).forEach(ch => {
+                // 供应商能力过滤：视频专用供应商不出现在文本模型里，但当前选中的渠道始终保留
+                const keep = channelFitsCategory(ch, category) || (active && active.channel_id === ch.id);
+                if (!keep) return;
+                (ch.models || []).forEach(m => {
+                    options.push({
+                        value: `ch|${ch.id}|${encodeURIComponent(m.model)}`,
+                        label: m.model,
+                        group: ch.name,
+                        channel_id: ch.id,
+                        model: m.model,
+                    });
+                });
             });
-            hideForm();
-            loadConfigs(cat);
+            const builtin = [];
+            (catData.configs || []).forEach(cfg => {
+                if (!cfg.channel_id) {
+                    builtin.push({
+                        value: `cfg|${cfg.id}`,
+                        label: cfg.model || cfg.name || '内置模型',
+                        group: '内置',
+                    });
+                }
+            });
+            return {options, builtin};
         }
 
-        function loadConfigs(cat) {
-            if (!modelsData) return;
-            const catData = modelsData[cat] || {active_id: null, configs: []};
-            const container = document.getElementById('settingsConfigList');
-
-            if (!catData.configs || catData.configs.length === 0) {
-                container.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-muted);font-size:14px;">暂无${CATEGORY_LABELS[cat]}配置，点击下方按钮添加</div>`;
-                return;
+        function currentProjectValue(category) {
+            const catData = (settingsData.categories || {})[category] || {};
+            const active = (catData.configs || []).find(c => c.id === catData.active_id);
+            if (!active) return '';
+            if (active.channel_id) {
+                return `ch|${active.channel_id}|${encodeURIComponent(active.model)}`;
             }
+            return `cfg|${active.id}`;
+        }
 
-            container.innerHTML = catData.configs.map(cfg => {
-                const isActive = cfg.id === catData.active_id;
-                const isEnabled = cfg.enabled !== false;  // 默认为 true
-                const providerLabel = (PROVIDER_OPTIONS[cat].find(p => p.value === cfg.provider) || {}).label || cfg.provider;
-                let metaParts = [providerLabel];
-                if (cfg.model) metaParts.push(cfg.model);
-                if (cfg.base_url) metaParts.push(cfg.base_url);
-                const statusBadge = !isEnabled ? '<span class="config-badge disabled" style="background:#ff3b3020;color:#ff3b30;font-size:11px;padding:2px 8px;border-radius:6px;margin-left:8px;">已禁用</span>' : '';
-                return `
-                    <div class="config-card ${isActive ? 'active' : ''}">
+        function renderProjectPane() {
+            let html = `
+                <div class="settings-pane-head">
+                    <div class="settings-pane-title">项目模型</div>
+                </div>
+                <div class="settings-grid">`;
+            const hasModels = (settingsData.channels || []).some(ch => (ch.models || []).length);
+            SETTINGS_CATEGORIES.forEach(item => {
+                const {options, builtin} = buildProjectOptions(item.key);
+                const current = currentProjectValue(item.key);
+                const all = options.concat(builtin);
+                const activeOpt = all.find(o => o.value === current);
+                // 已选中时下拉框本身已显示型号，不再重复放徽章
+                const status = activeOpt ? '' : `<span class="config-badge inactive">未配置</span>`;
+
+                let selectHtml = `<select class="settings-select" onchange="onProjectModelChange('${item.key}', this.value)">`;
+                selectHtml += `<option value="">未选择</option>`;
+                if (options.length) {
+                    const groups = {};
+                    options.forEach(o => { (groups[o.group] = groups[o.group] || []).push(o); });
+                    Object.keys(groups).forEach(g => {
+                        selectHtml += `<optgroup label="${escapeHtml(g)}">`;
+                        groups[g].forEach(o => {
+                            selectHtml += `<option value="${o.value}" ${o.value === current ? 'selected' : ''}>${escapeHtml(o.label)}</option>`;
+                        });
+                        selectHtml += `</optgroup>`;
+                    });
+                }
+                if (builtin.length) {
+                    selectHtml += `<optgroup label="内置">`;
+                    builtin.forEach(o => {
+                        selectHtml += `<option value="${o.value}" ${o.value === current ? 'selected' : ''}>${escapeHtml(o.label)}</option>`;
+                    });
+                    selectHtml += `</optgroup>`;
+                }
+                selectHtml += `</select>`;
+
+                html += `
+                    <div class="config-card">
                         <div class="config-card-header">
                             <div>
-                                <div class="config-card-name">${cfg.name || '未命名'}${statusBadge}</div>
-                                <div class="config-card-meta">${metaParts.join(' · ')}</div>
+                                <div class="config-card-name">${item.label}</div>
+                                <div class="config-card-meta">${item.hint}</div>
                             </div>
-                            <span class="config-badge ${isActive ? 'active' : 'inactive'}">${isActive ? '使用中' : '未激活'}</span>
+                            <div class="card-head-right">
+                                ${status}
+                                <button class="link-btn" onclick="toggleAdvanced('${item.key}')">参数</button>
+                            </div>
                         </div>
-                        <div class="config-actions">
-                            ${!isActive ? `<button class="config-btn" onclick="activateConfig('${cat}', '${cfg.id}')">激活</button>` : ''}
-                            <button class="config-btn" onclick="showEditForm('${cat}', '${cfg.id}')">编辑</button>
-                            <button class="config-btn danger" onclick="deleteConfig('${cat}', '${cfg.id}')">删除</button>
-                        </div>
+                        ${selectHtml}
+                        <div id="adv-${item.key}"></div>
                     </div>`;
-            }).join('');
-        }
-
-        function showAddForm() {
-            editingConfigId = null;
-            renderForm(settingsCurrentCat, null);
-        }
-
-        function showEditForm(cat, configId) {
-            editingConfigId = configId;
-            const catData = modelsData[cat];
-            const cfg = catData.configs.find(c => c.id === configId);
-            if (cfg) renderForm(cat, cfg);
-        }
-
-        function renderForm(cat, existing) {
-            const fields = CATEGORY_FIELDS[cat];
-            const container = document.getElementById('settingsFormContainer');
-            const numFields = ['default_width', 'default_height', 'default_duration', 'default_num_frames', 'default_frame_rate'];
-
-            let html = '<div class="config-form"><h3 style="margin-bottom:16px;font-size:16px;">' + (existing ? '编辑配置' : '添加配置') + '</h3>';
-            for (const field of fields) {
-                const label = FIELD_LABELS[field] || field;
-                const hint = FIELD_HINTS[field] || '';
-                let value = existing ? (existing[field] || '') : '';
-                // 编辑时 api_key 不预填打码值，留空让用户选择是否修改
-                if (field === 'api_key' && existing) {
-                    value = '';
-                }
-                html += `<div class="form-group"><label>${label}</label>`;
-                if (field === 'enabled') {
-                    // enabled 字段渲染为开关
-                    const checked = existing ? (existing[field] !== false) : true;
-                    html += `<label class="switch-label" style="display:flex;align-items:center;gap:8px;cursor:pointer;">`;
-                    html += `<input type="checkbox" id="form_${field}" ${checked ? 'checked' : ''} style="width:auto;">`;
-                    html += `<span>${checked ? '已启用' : '已禁用'}</span>`;
-                    html += `</label>`;
-                } else if (field === 'provider') {
-                    const options = PROVIDER_OPTIONS[cat];
-                    html += `<select id="form_${field}">`;
-                    for (const opt of options) {
-                        html += `<option value="${opt.value}" ${value === opt.value ? 'selected' : ''}>${opt.label}</option>`;
-                    }
-                    html += `</select>`;
-                } else if (field === 'mode') {
-                    const modeOptions = [{value: 'async_poll', label: '异步轮询'}, {value: 'sync', label: '同步'}];
-                    html += `<select id="form_${field}">`;
-                    for (const opt of modeOptions) {
-                        html += `<option value="${opt.value}" ${value === opt.value ? 'selected' : ''}>${opt.label}</option>`;
-                    }
-                    html += `</select>`;
-                } else {
-                    const type = numFields.includes(field) ? 'number' : 'text';
-                    const placeholder = (field === 'api_key' && existing) ? '留空不修改，当前: ' + (existing[field] || '无') : '';
-                    html += `<input type="${type}" id="form_${field}" value="${value}" placeholder="${placeholder}">`;
-                }
-                html += `</div>`;
+            });
+            html += `</div>`;
+            if (!hasModels) {
+                html += `<div class="settings-empty">还没有可用模型，<a href="javascript:void(0)" onclick="switchSettingsTab('channels')" style="color:var(--accent);text-decoration:underline;">去添加渠道</a></div>`;
             }
-            html += `<div class="form-actions"><button class="form-btn secondary" onclick="hideForm()">取消</button>`;
-            html += `<button class="form-btn primary" onclick="saveConfig()">${existing ? '保存' : '添加'}</button></div></div>`;
-            container.innerHTML = html;
-            document.getElementById('addConfigBtn').style.display = 'none';
+            return html;
         }
 
-        function hideForm() {
-            document.getElementById('settingsFormContainer').innerHTML = '';
-            document.getElementById('addConfigBtn').style.display = 'block';
-            editingConfigId = null;
-        }
-
-        async function saveConfig() {
-            const cat = settingsCurrentCat;
-            const fields = CATEGORY_FIELDS[cat];
-            const body = {};
-            for (const field of fields) {
-                const el = document.getElementById(`form_${field}`);
-                if (el) {
-                    // enabled 字段是复选框，用 .checked 而非 .value
-                    let val = field === 'enabled' ? el.checked : el.value;
-                    // 编辑时 api_key 为空或包含打码符号 * 则不修改
-                    if (field === 'api_key' && editingConfigId && (!val || val.includes('*'))) {
-                        continue;
-                    }
-                    body[field] = val;
-                }
-            }
+        async function onProjectModelChange(category, value) {
+            if (!value) return;
+            const parts = value.split('|');
             try {
                 let resp;
-                if (editingConfigId) {
-                    resp = await fetch(`/api/models/${cat}/${editingConfigId}`, {
-                        method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body),
+                if (parts[0] === 'ch') {
+                    resp = await fetch(`/api/project-models/${category}`, {
+                        method: 'PUT',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({channel_id: parts[1], model: decodeURIComponent(parts[2])}),
                     });
                 } else {
-                    resp = await fetch(`/api/models/${cat}`, {
-                        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body),
-                    });
+                    resp = await fetch(`/api/models/${category}/${parts[1]}/activate`, {method: 'POST'});
                 }
                 const data = await resp.json();
-                if (data.success) {
-                    showToast(editingConfigId ? '配置已更新' : '配置已添加', 'success');
-                    hideForm();
-                    await loadAllModels();
-                    loadConfigs(cat);
-                } else {
-                    showToast(data.detail || '保存失败', 'error');
+                if (!resp.ok || data.success === false) {
+                    showToast(data.detail || '切换失败', 'error');
+                    return;
                 }
+                const label = (SETTINGS_CATEGORIES.find(c => c.key === category) || {}).label || category;
+                showToast(label + '已更新', 'success');
+                await loadSettings();
+                renderSettings();
+            } catch (e) {
+                showToast('切换失败: ' + e.message, 'error');
+            }
+        }
+
+        function toggleAdvanced(category) {
+            const box = document.getElementById('adv-' + category);
+            if (!box) return;
+            const card = box.closest('.config-card');
+            if (box.innerHTML) {
+                box.innerHTML = '';
+                if (card) card.classList.remove('expanded');
+                return;
+            }
+            const catData = (settingsData.categories || {})[category] || {};
+            const cfg = (catData.configs || []).find(c => c.id === catData.active_id);
+            if (!cfg) { showToast('请先选择一个模型', 'info'); return; }
+            box.innerHTML = renderAdvancedForm(category, cfg);
+            if (card) card.classList.add('expanded');
+            requestAnimationFrame(() => box.scrollIntoView({block: 'nearest'}));
+        }
+
+        function renderAdvancedForm(category, cfg) {
+            const fields = ADVANCED_FIELDS[category] || [];
+            if (!fields.length) {
+                return `<div class="form-group" style="margin-top:10px;"><div class="hint">该类别没有额外参数，凭据统一在渠道里维护。</div></div>`;
+            }
+            let html = `<div class="config-form" style="margin-top:12px;">`;
+            fields.forEach(field => {
+                const label = FIELD_LABELS[field] || field;
+                const hint = FIELD_HINTS[field] || '';
+                const value = cfg[field] === undefined || cfg[field] === null ? '' : cfg[field];
+                html += `<div class="form-group"><label>${label}</label>`;
+                if (field === 'mode') {
+                    const opts = [{value: 'async_poll', label: '异步轮询'}, {value: 'sync', label: '同步'}];
+                    html += `<select id="adv_${category}_${field}">`;
+                    opts.forEach(o => html += `<option value="${o.value}" ${value === o.value ? 'selected' : ''}>${o.label}</option>`);
+                    html += `</select>`;
+                } else {
+                    const numFields = ['default_width', 'default_height', 'default_duration',
+                                       'default_frame_rate', 'default_num_frames'];
+                    const type = numFields.includes(field) ? 'number' : 'text';
+                    html += `<input type="${type}" id="adv_${category}_${field}" value="${escapeHtml(String(value))}">`;
+                }
+                if (hint) html += `<div class="hint">${hint}</div>`;
+                html += `</div>`;
+            });
+            html += `<div class="form-actions"><button class="form-btn primary" onclick="saveAdvanced('${category}', '${cfg.id}')">保存参数</button></div></div>`;
+            return html;
+        }
+
+        async function saveAdvanced(category, configId) {
+            const fields = ADVANCED_FIELDS[category] || [];
+            const body = {};
+            fields.forEach(field => {
+                const el = document.getElementById(`adv_${category}_${field}`);
+                if (el) body[field] = el.value;
+            });
+            try {
+                const resp = await fetch(`/api/models/${category}/${configId}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(body),
+                });
+                const data = await resp.json();
+                if (!resp.ok || data.success === false) {
+                    showToast(data.detail || '保存失败', 'error');
+                    return;
+                }
+                showToast('参数已保存', 'success');
+                await loadSettings();
+                renderSettings();
             } catch (e) {
                 showToast('保存失败: ' + e.message, 'error');
             }
         }
 
-        async function deleteConfig(cat, configId) {
-            if (!confirm('确认删除此配置？')) return;
-            try {
-                const resp = await fetch(`/api/models/${cat}/${configId}`, {method: 'DELETE'});
-                const data = await resp.json();
-                if (data.success) {
-                    showToast('配置已删除', 'success');
-                    await loadAllModels();
-                    loadConfigs(cat);
+        // ---- 渠道配置 ----
+        let providerPickState = null;   // null 或 {next:'new'|'edit', channelId, query}
+
+        function renderChannelsPane() {
+            if (providerPickState) return renderProviderPickerPane();
+            const channels = settingsData.channels || [];
+            let html = `
+                <div class="settings-pane-head">
+                    <div class="settings-pane-title">渠道配置</div>
+                </div>`;
+            if (channelForm) html += renderChannelForm();
+            if (!channels.length && !channelForm) {
+                html += `<div class="settings-empty">还没有渠道，先添加一个上游服务</div>`;
+            }
+            html += channels.map(renderChannelCard).join('');
+            if (!channelForm) {
+                html += `<button class="add-config-btn" onclick="showProviderPicker('new')">+ 添加供应商</button>`;
+            }
+            return html;
+        }
+
+        // 第一步：选供应商（点「添加供应商」后出现的可选框）
+        function showProviderPicker(next, channelId) {
+            providerPickState = {next: next || 'new', channelId: channelId || '', query: ''};
+            channelForm = null;
+            renderSettings();
+        }
+
+        function cancelProviderPicker() {
+            providerPickState = null;
+            renderSettings();
+        }
+
+        function pickProvider(id) {
+            if (!id) return;
+            const next = providerPickState ? providerPickState.next : 'new';
+            const channelId = providerPickState ? providerPickState.channelId : '';
+            providerPickState = null;
+            channelForm = {id: next === 'edit' ? channelId : '', provider: id};
+            renderSettings();
+            const urlEl = document.getElementById('ch_base_url');
+            if (urlEl) urlEl.focus();
+        }
+
+        function renderProviderPickerPane() {
+            const step = providerPickState.next === 'edit' ? '更换供应商' : '添加供应商';
+            return `
+                <div class="settings-pane-head">
+                    <div class="settings-pane-title">${step}</div>
+                </div>
+                <div class="pick-toolbar">
+                    <select id="provider_pick_select" onchange="pickProvider(this.value)">
+                        <option value="" disabled selected>请选择供应商…</option>
+                        ${renderProviderPickOptions()}
+                    </select>
+                    <button class="config-btn" onclick="cancelProviderPicker()">取消</button>
+                </div>`;
+        }
+
+        function renderProviderPickOptions() {
+            const cat = getProviderCatalog();
+            return (cat.groups || []).map(g => {
+                const items = (cat.providers || []).filter(p => p.group === g.key);
+                if (!items.length) return '';
+                const opts = items.map(p => {
+                    const caps = (p.categories || []).map(c => PROVIDER_CATEGORY_NAMES[c] || c).join(' · ');
+                    return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.label)}${caps ? ' - ' + escapeHtml(caps) : ''}</option>`;
+                }).join('');
+                return `<optgroup label="${escapeHtml(g.label)}">${opts}</optgroup>`;
+            }).join('');
+        }
+
+        function renderChannelCard(ch) {
+            const models = ch.models || [];
+            const chips = models.length
+                ? models.map(m => `<span class="model-chip">${escapeHtml(m.model)}<button title="移除" onclick="removeChannelModel('${ch.id}', '${m.id}')">×</button></span>`).join('')
+                : `<span style="font-size:12px;color:var(--text-muted);">还没有添加模型</span>`;
+            const providerText = providerLabel(ch.provider, ch.provider_label)
+                + (ch.provider === 'custom' && ch.protocol ? `（${providerProtocolLabel(ch.protocol)}）` : '');
+            return `
+                <div class="config-card">
+                    <div class="config-card-header">
+                        <div>
+                            <div class="config-card-name">${escapeHtml(ch.name)}</div>
+                            <div class="config-card-meta">${escapeHtml(providerText)} · ${escapeHtml(ch.base_url)}</div>
+                            <div class="config-card-meta">${ch.has_key ? 'API Key 已配置' : '未配置 API Key'} · ${models.length} 个模型</div>
+                        </div>
+                        <div class="config-actions channel-card-actions">
+                            <button class="config-btn" onclick="openModelPicker('${ch.id}')">获取模型</button>
+                            <button class="config-btn" onclick="showChannelForm('${ch.id}')">编辑</button>
+                            <button class="config-btn danger" onclick="deleteChannel('${ch.id}')">删除</button>
+                        </div>
+                    </div>
+                    <div class="channel-models">${chips}</div>
+                </div>`;
+        }
+
+        function renderProviderHint(spec, providerId) {
+            if (!spec) {
+                if (!providerId) {
+                    return `<div class="hint">先选供应商，Base URL 会自动填好；没有对应供应商就选「自定义供应商」自己填地址。</div>`;
                 }
+                return `<div class="hint">该接口类型来自旧版配置，建议重新选择供应商，以便自动填写 Base URL。</div>`;
+            }
+            const names = (spec.categories || []).map(c => PROVIDER_CATEGORY_NAMES[c] || c).join(' / ');
+            const parts = [];
+            if (names) parts.push(`适用于：${names}`);
+            if (spec.hint) parts.push(spec.hint);
+            if (providerId === 'custom') parts.push('协议决定请求格式：OpenAI 兼容走 /chat/completions，Anthropic 走 /v1/messages');
+            return parts.length ? `<div class="hint">${escapeHtml(parts.join('。'))}</div>` : '';
+        }
+
+        function renderChannelForm() {
+            const editing = channelForm.id
+                ? (settingsData.channels || []).find(c => c.id === channelForm.id)
+                : null;
+            const providerId = (channelForm.provider || (editing && editing.provider) || '').trim();
+            const spec = providerSpec(providerId);
+            const providerChanged = !!(editing && providerId !== editing.provider);
+            const name = editing ? editing.name : '';
+            const baseUrl = editing && !providerChanged ? editing.base_url : ((spec && spec.base_url) || '');
+            const protocol = editing && !providerChanged ? (editing.protocol || 'openai') : 'openai';
+            const protocolOpts = (getProviderCatalog().protocols || [])
+                .map(p => `<option value="${p.value}" ${protocol === p.value ? 'selected' : ''}>${escapeHtml(p.label)}</option>`)
+                .join('');
+            const providerText = providerLabel(providerId, editing && editing.provider_label);
+            return `
+                <div class="config-form">
+                    <h3 style="margin-bottom:16px;font-size:16px;">${editing ? '编辑渠道' : '配置渠道'}</h3>
+                    <div class="form-group"><label>供应商</label>
+                        <div class="provider-selected">
+                            <span>${escapeHtml(providerText)}</span>
+                            <button class="link-btn" onclick="showProviderPicker('${editing ? 'edit' : 'new'}', '${editing ? editing.id : ''}')">更换</button>
+                        </div>
+                        <div id="ch_provider_hint">${renderProviderHint(spec, providerId)}</div>
+                    </div>
+                    <div class="form-group"><label>渠道名称</label>
+                        <input type="text" id="ch_name" value="${escapeHtml(name)}" placeholder="如 ${escapeHtml(providerText)} / 自建中转">
+                    </div>
+                    <div class="form-group" id="ch_protocol_group" style="display:${providerId === 'custom' ? 'block' : 'none'};"><label>自定义协议</label>
+                        <select id="ch_protocol">${protocolOpts}</select>
+                        <div class="hint">自定义供应商必须选协议：协议决定请求格式与鉴权方式</div>
+                    </div>
+                    <div class="form-group"><label>Base URL</label>
+                        <input type="text" id="ch_base_url" value="${escapeHtml(baseUrl)}" placeholder="https://apihub.agnes-ai.com/v1">
+                        <div class="hint">需兼容 GET /models；Anthropic 协议会自动尝试根地址与 /v1/models</div>
+                    </div>
+                    <div class="form-group"><label>API Key</label>
+                        <input type="password" id="ch_api_key" value="" placeholder="${editing ? '留空则不修改' : 'sk-...'}">
+                    </div>
+                    <div class="form-actions">
+                        <button class="form-btn secondary" onclick="cancelChannelForm()">取消</button>
+                        <button class="form-btn primary" onclick="saveChannel()">${editing ? '保存' : '添加'}</button>
+                    </div>
+                </div>`;
+        }
+
+        function showChannelForm(id) {
+            const ch = (settingsData.channels || []).find(c => c.id === id);
+            channelForm = {id: id || '', provider: ch ? ch.provider : ''};
+            renderSettings();
+        }
+        function cancelChannelForm() { channelForm = null; renderSettings(); }
+
+        async function saveChannel() {
+            const editingId = channelForm && channelForm.id;
+            const editingCh = editingId ? (settingsData.channels || []).find(c => c.id === editingId) : null;
+            const provider = (channelForm && channelForm.provider) || (editingCh ? editingCh.provider : '');
+            const name = (document.getElementById('ch_name').value || '').trim();
+            const baseUrl = (document.getElementById('ch_base_url').value || '').trim();
+            const apiKey = (document.getElementById('ch_api_key').value || '').trim();
+            if (!provider) { showToast('请先选择供应商', 'error'); return; }
+            if (!name || !baseUrl) { showToast('渠道名称和 Base URL 必填', 'error'); return; }
+            const body = {name, provider, base_url: baseUrl};
+            if (provider === 'custom') {
+                const protoEl = document.getElementById('ch_protocol');
+                body.protocol = protoEl ? protoEl.value : 'openai';
+            }
+            if (apiKey) body.api_key = apiKey;
+            try {
+                const resp = await fetch(editingId ? `/api/channels/${editingId}` : '/api/channels', {
+                    method: editingId ? 'PUT' : 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(body),
+                });
+                const data = await resp.json();
+                if (!resp.ok) { showToast(data.detail || '保存失败', 'error'); return; }
+                showToast(editingId ? '渠道已更新' : '渠道已添加', 'success');
+                channelForm = null;
+                await loadSettings();
+                renderSettings();
+            } catch (e) { showToast('保存失败: ' + e.message, 'error'); }
+        }
+
+        async function deleteChannel(id) {
+            if (!confirm('删除这个渠道？')) return;
+            try {
+                const resp = await fetch(`/api/channels/${id}`, {method: 'DELETE'});
+                const data = await resp.json();
+                if (!resp.ok) { showToast(data.detail || '删除失败', 'error'); return; }
+                await loadSettings();
+                renderSettings();
+            } catch (e) { showToast('删除失败: ' + e.message, 'error'); }
+        }
+
+        async function removeChannelModel(channelId, modelId) {
+            try {
+                const resp = await fetch(`/api/channels/${channelId}/models/${modelId}`, {method: 'DELETE'});
+                const data = await resp.json();
+                if (!resp.ok) { showToast(data.detail || '移除失败', 'error'); return; }
+                await loadSettings();
+                renderSettings();
+            } catch (e) { showToast('移除失败: ' + e.message, 'error'); }
+        }
+
+        // ---- 拉取上游模型 ----
+        async function openModelPicker(channelId) {
+            const ch = (settingsData.channels || []).find(c => c.id === channelId);
+            const baseState = {
+                channelId,
+                channelName: (ch && ch.name) || '',
+                providerText: ch ? providerLabel(ch.provider, ch.provider_label) : '',
+                added: new Set(((ch && ch.models) || []).map(m => m.model)),
+                selected: new Set(),
+                query: '',
+                models: [],
+                error: '',
+            };
+            try {
+                showToast('正在获取上游模型…', 'info');
+                const resp = await fetch(`/api/channels/${channelId}/fetch-models`, {method: 'POST'});
+                const data = await resp.json();
+                if (!resp.ok) {
+                    pickState = {...baseState, error: data.detail || '获取模型失败，可在下方手动添加模型名'};
+                    renderSettings();
+                    return;
+                }
+                pickState = {...baseState, models: data.models || []};
+                renderSettings();
             } catch (e) {
-                showToast('删除失败', 'error');
+                pickState = {...baseState, error: '获取失败：' + e.message + '，可在下方手动添加模型名'};
+                renderSettings();
             }
         }
 
-        async function activateConfig(cat, configId) {
-            try {
-                const resp = await fetch(`/api/models/${cat}/${configId}/activate`, {method: 'POST'});
-                const data = await resp.json();
-                if (data.success) {
-                    showToast('已切换激活配置', 'success');
-                    await loadAllModels();
-                    loadConfigs(cat);
-                }
-            } catch (e) {
-                showToast('激活失败', 'error');
+        function renderPickerPane() {
+            const total = pickState.models.length;
+            const err = pickState.error
+                ? `<div class="hint" style="color:#d93a3a;margin-bottom:8px;">${escapeHtml(pickState.error)}</div>`
+                : '';
+            return `
+                <div class="config-card">
+                    <div class="config-card-header">
+                        <div>
+                            <div class="config-card-name">${escapeHtml(pickState.channelName)} 的模型</div>
+                            <div class="config-card-meta">${escapeHtml(pickState.providerText || '')} · 共 ${total} 个上游模型，勾选后加入模型库</div>
+                        </div>
+                        <button class="config-btn" onclick="closePicker()">返回</button>
+                    </div>
+                    ${err}
+                    <div class="pick-toolbar">
+                        <input type="text" id="pick_manual" placeholder="手动添加模型名，如 kling-v2-master / glm-5.4">
+                        <button class="config-btn" onclick="addManualModel()">手动添加</button>
+                    </div>
+                    <div class="pick-toolbar">
+                        <input type="text" placeholder="搜索模型名称…" oninput="onPickSearch(this.value)">
+                        <label class="pick-all"><input type="checkbox" onchange="togglePickAll(this.checked)"> 全选</label>
+                    </div>
+                    <div class="pick-list" id="pickList">${renderPickList()}</div>
+                    <div class="pick-footer">
+                        <span style="font-size:12px;color:var(--text-muted);">已选 <b id="pickCount">${pickState.selected.size}</b> 个</span>
+                        <span>
+                            <button class="config-btn" onclick="closePicker()">取消</button>
+                            <button class="config-btn" onclick="addPickedModels()" style="margin-left:8px;">添加所选</button>
+                        </span>
+                    </div>
+                </div>`;
+        }
+
+        function visiblePickModels() {
+            const q = (pickState.query || '').toLowerCase();
+            return pickState.models.filter(m => !q || m.id.toLowerCase().includes(q));
+        }
+
+        function renderPickList() {
+            const list = visiblePickModels();
+            if (!list.length) {
+                return `<div class="settings-empty">没有匹配的模型</div>`;
             }
+            return list.map(m => {
+                const added = pickState.added.has(m.id);
+                const checked = added || pickState.selected.has(m.id);
+                const owner = m.owned_by ? `<span class="pick-owner">${escapeHtml(m.owned_by)}</span>` : '';
+                return `<label class="pick-item ${added ? 'added' : ''}">
+                    <input type="checkbox" ${checked ? 'checked' : ''} ${added ? 'disabled' : ''}
+                        onchange="togglePick(decodeURIComponent('${encodeURIComponent(m.id)}'), this.checked)">
+                    <span class="pick-model">${escapeHtml(m.id)}</span>${owner}
+                </label>`;
+            }).join('');
+        }
+
+        function onPickSearch(value) {
+            pickState.query = value || '';
+            const box = document.getElementById('pickList');
+            if (box) box.innerHTML = renderPickList();
+        }
+
+        function togglePick(modelId, checked) {
+            if (checked) pickState.selected.add(modelId);
+            else pickState.selected.delete(modelId);
+            updatePickCount();
+        }
+
+        function togglePickAll(checked) {
+            visiblePickModels().forEach(m => {
+                if (pickState.added.has(m.id)) return;
+                if (checked) pickState.selected.add(m.id);
+                else pickState.selected.delete(m.id);
+            });
+            const box = document.getElementById('pickList');
+            if (box) box.innerHTML = renderPickList();
+            updatePickCount();
+        }
+
+        function updatePickCount() {
+            const el = document.getElementById('pickCount');
+            if (el) el.textContent = String(pickState.selected.size);
+        }
+
+        function closePicker() { pickState = null; renderSettings(); }
+
+        async function addPickedModels() {
+            const models = Array.from(pickState.selected);
+            if (!models.length) { showToast('请先勾选模型', 'info'); return; }
+            try {
+                const resp = await fetch(`/api/channels/${pickState.channelId}/models`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({models}),
+                });
+                const data = await resp.json();
+                if (!resp.ok) { showToast(data.detail || '添加失败', 'error'); return; }
+                showToast(`已添加 ${data.added} 个模型`, 'success');
+                pickState = null;
+                await loadSettings();
+                renderSettings();
+            } catch (e) { showToast('添加失败: ' + e.message, 'error'); }
+        }
+
+        async function addManualModel() {
+            const el = document.getElementById('pick_manual');
+            const model = ((el && el.value) || '').trim();
+            if (!model) { showToast('请填写模型名', 'info'); return; }
+            if (pickState.added.has(model)) { showToast('该模型已在模型库中', 'info'); return; }
+            try {
+                const resp = await fetch(`/api/channels/${pickState.channelId}/models`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({models: [model]}),
+                });
+                const data = await resp.json();
+                if (!resp.ok) { showToast(data.detail || '添加失败', 'error'); return; }
+                showToast(`已添加 ${model}`, 'success');
+                pickState.added.add(model);
+                if (el) el.value = '';
+                await loadSettings();
+                renderSettings();
+            } catch (e) { showToast('添加失败: ' + e.message, 'error'); }
         }
 
         // ===== 视频库视图 =====
@@ -5008,9 +6491,10 @@
             document.querySelector('.input-area').style.display = 'none';
             document.getElementById('viewTabs').classList.remove('visible');
             document.getElementById('libraryView').classList.add('visible');
-            document.getElementById('mainTitle').textContent = '视频库';
+            document.getElementById('mainTitle').textContent = '项目';
             document.getElementById('mainArea').classList.remove('welcome-mode');
             loadLibraryView(true);
+            enhanceSelects(document.getElementById('libraryView'));
         }
 
         function hideLibraryView() {
@@ -5228,6 +6712,7 @@
 
         // 在输入区处理放置事件
         document.addEventListener('DOMContentLoaded', function() {
+            enhanceSelects(document);
             const inputArea = document.querySelector('.input-area');
             if (inputArea) {
                 inputArea.addEventListener('dragover', function(e) {
@@ -5669,7 +7154,7 @@
                 if (importFs) url += (qs ? '&' : '?') + 'import_fs=true';
                 const resp = await fetch(url);
                 const data = await resp.json();
-                document.getElementById('libraryCount').textContent = `${data.total || 0} 项`;
+                document.getElementById('libraryCount').textContent = `共 ${data.total || 0} 项`;
                 renderLibraryView(data.groups || []);
             } catch (e) {
                 body.innerHTML = '<div class="library-empty"><div class="library-empty-icon">❌</div><div class="library-empty-text">加载失败</div></div>';
@@ -5679,7 +7164,7 @@
         function renderLibraryView(groups) {
             const body = document.getElementById('libraryViewBody');
             if (!groups || groups.length === 0) {
-                body.innerHTML = '<div class="library-empty"><div class="library-empty-icon">🎬</div><div class="library-empty-text">暂无生成的素材</div><div style="font-size:13px; margin-top:4px;">开始对话生成视频后，素材会自动保存在这里</div></div>';
+                body.innerHTML = '';
                 updateBatchBar();
                 return;
             }
@@ -5752,9 +7237,10 @@
             `;
         }
 
-        // 第一级：文件夹列表
+
         function renderLibraryFolderList(groups) {
             const body = document.getElementById('libraryViewBody');
+            window.currentLibraryGroups = groups || [];
             // 搜索/筛选时只显示包含匹配素材的文件夹
             const visibleGroups = groups.filter(g => (g.items || []).length > 0);
 
@@ -5784,20 +7270,19 @@
                 lastTime = maxTime ? maxTime.replace('T', ' ').substring(0, 16) : '';
 
                 return `
-                    <div class="library-folder-card" onclick="enterSessionFolder('${sessionId}')">
-                        <div class="library-folder-icon">${folderIcon}</div>
-                        <div class="library-folder-info">
-                            <div class="library-folder-title">${title}</div>
-                            <div class="library-folder-meta">
-                                <span class="library-folder-count">${count} 项素材</span>
-                                ${lastTime ? `<span class="library-folder-time">· ${lastTime}</span>` : ''}
-                            </div>
-                        </div>
+                    <div class="library-row" onclick="enterSessionFolder('${sessionId}')">
+                        <span class="library-row-icon">${folderIcon}</span>
+                        <span class="library-row-title">${title}</span>
+                        <span class="library-row-count">${count} 项</span>
+                        <span class="library-row-time">${lastTime || '-'}</span>
+                        <button class="library-row-menu-btn" title="清空该分组" onclick="event.stopPropagation(); clearLibraryFolder('${sessionId}')">⋮</button>
                     </div>
                 `;
             }).join('');
 
-            body.innerHTML = `<div class="library-folder-list">${folders}</div>`;
+            body.innerHTML = `
+                <div class="library-row-list">${folders}</div>
+            `;
             updateBatchBar();
         }
 
@@ -5944,6 +7429,63 @@
                 }
             } catch (e) {
                 showToast('删除失败: ' + e.message, 'error');
+            }
+        }
+
+        // 清空单个分组下的全部素材
+        async function clearLibraryFolder(sessionId) {
+            const groups = window.currentLibraryGroups || [];
+            const group = groups.find(g => (g.session_id || '') === sessionId);
+            if (!group) return;
+            const ids = (group.items || []).map(it => it.id).filter(Boolean);
+            if (ids.length === 0) {
+                showToast('该分组暂无素材', 'info');
+                return;
+            }
+            if (!confirm(`确认清空该分组下的 ${ids.length} 项素材？删除后不可恢复。`)) return;
+            try {
+                const resp = await fetch('/api/library', {
+                    method: 'DELETE',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({item_ids: ids}),
+                });
+                const data = await resp.json();
+                if (data.success) {
+                    showToast('已清空', 'success');
+                    await loadLibraryView();
+                } else {
+                    showToast('清空失败', 'error');
+                }
+            } catch (e) {
+                showToast('清空失败', 'error');
+            }
+        }
+
+        // 清空全部项目素材
+        async function clearAllLibraryFolders() {
+            const groups = window.currentLibraryGroups || [];
+            const ids = [];
+            groups.forEach(g => (g.items || []).forEach(it => { if (it.id) ids.push(it.id); }));
+            if (ids.length === 0) {
+                showToast('暂无素材', 'info');
+                return;
+            }
+            if (!confirm(`确认清空全部 ${ids.length} 项素材？删除后不可恢复。`)) return;
+            try {
+                const resp = await fetch('/api/library', {
+                    method: 'DELETE',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({item_ids: ids}),
+                });
+                const data = await resp.json();
+                if (data.success) {
+                    showToast('已清空', 'success');
+                    await loadLibraryView();
+                } else {
+                    showToast('清空失败', 'error');
+                }
+            } catch (e) {
+                showToast('清空失败', 'error');
             }
         }
 

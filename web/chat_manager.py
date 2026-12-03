@@ -67,23 +67,7 @@ class ChatSession:
 
     def _init_components(self) -> None:
         """从配置管理器初始化 LLM 和工具，根据 provider 选择客户端。"""
-        manager = get_manager()
-
-        llm_config = manager.get_active("llm")
-        if llm_config:
-            provider = llm_config.get("provider", "openai_compatible")
-            if provider == "anthropic":
-                self.llm = AnthropicLLM(
-                    api_key=llm_config["api_key"],
-                    base_url=llm_config.get("base_url", ""),
-                    model=llm_config["model"],
-                )
-            else:
-                self.llm = LLM(
-                    api_key=llm_config["api_key"],
-                    base_url=llm_config["base_url"],
-                    model=llm_config["model"],
-                )
+        self._init_llm()
 
         # 使用会话级工具注册中心（包含 list_materials 工具）
         self.registry = build_registry_for_session(self.id)
@@ -95,6 +79,28 @@ class ChatSession:
         base_prompt = prompt_path.read_text(encoding="utf-8")
         system_prompt = self._build_system_prompt(base_prompt)
         self.messages.append({"role": "system", "content": system_prompt})
+
+    def _init_llm(self) -> None:
+        """按当前激活的 LLM 配置重建客户端（模型/渠道切换后热更新）。"""
+        manager = get_manager()
+        manager.reload()
+        llm_config = manager.get_active("llm")
+        if not llm_config:
+            self.llm = None
+            return
+        provider = llm_config.get("provider", "openai_compatible")
+        if provider == "anthropic":
+            self.llm = AnthropicLLM(
+                api_key=llm_config["api_key"],
+                base_url=llm_config.get("base_url", ""),
+                model=llm_config["model"],
+            )
+        else:
+            self.llm = LLM(
+                api_key=llm_config["api_key"],
+                base_url=llm_config["base_url"],
+                model=llm_config["model"],
+            )
 
     def _build_system_prompt(self, base_prompt: str) -> str:
         """构建系统提示词，注入素材库信息和内置技能知识。"""
@@ -154,7 +160,11 @@ class ChatSession:
         return {"content": "", "tool_events": [], "media_items": [], "task": None}
 
     def refresh_registry(self) -> None:
-        """重建工具注册中心（Skill / 模型配置变更后热更新）。"""
+        """重建 LLM 客户端与工具注册中心（模型 / Skill 配置变更后热更新）。"""
+        try:
+            self._init_llm()
+        except Exception as e:
+            logger.error(f"会话 {self.id} LLM 重建失败: {e}")
         self.registry = build_registry_for_session(self.id)
         self.materials_tool = self.registry.get("list_materials")
         self._apply_task_id_to_tools()

@@ -87,14 +87,61 @@ python3 run_web.py
 
 ### 模型配置
 
-点击左下角「⚙️ 模型配置」，在设置页面添加/编辑/删除/激活配置。
+点击左下角「⚙️ 模型配置」进入设置页。
 
-| 类型 | 支持的 Provider | 说明 |
-|------|----------------|------|
-| LLM 大模型 | OpenAI 兼容 / Anthropic | GPT 系列或 Claude 系列模型 |
-| 文生图 | OpenAI 兼容 / Agnes | 标准 `/images/generations` 接口，兼容 DALL-E、Stability、CogView 等 |
-| 文生视频 | Agnes / 通用异步轮询 / 通用同步 | 兼容 Agnes、MiniMax、Runway 等服务 |
-| TTS 语音 | Edge TTS / OpenAI 兼容 / Agnes | Edge TTS 免费，无需 API Key |
+**渠道配置**分两步：点「+ 添加供应商」→ 在弹层里从预设清单中选一家 → 填 Base URL 与 API Key 保存。供应商清单按协议分组，选中后自动带出官方默认地址：
+
+- **Anthropic Messages 兼容接口**：Anthropic 官方、DeepSeek、Kimi、小米 MiMo、智谱 GLM（国内 / 国际）、MiniMax（国内 / 国际）、火山方舟 Coding Plan / Agent Plan、自定义 Anthropic 兼容网关
+- **生成模型接口（文本、图片、视频、语音）**：Google Gemini AI Studio、Google Vertex AI、火山方舟 / Agent Plan、Grok、OpenAI、Vidu、阿里百炼、MiniMax、可灵 Kling、Agnes、ComfyUI、MiniMax Hailuo / S2V、New API、OpenRouter、xAI、通用 `/v2/video/generations`
+- **自定义供应商**：自己选协议（OpenAI 兼容 / Anthropic Messages / ComfyUI）并填地址，兜底任意网关
+
+供应商决定「接谁」，协议决定请求格式。保存后在「项目模型」四类能力里选具体模型即可，下拉会按供应商支持的能力过滤。
+
+| 类型 | 工具侧协议 | 说明 |
+|------|-----------|------|
+| LLM 大模型 | OpenAI 兼容 / Anthropic | 文本对话、剧本、分镜、提示词 |
+| 文生图 | OpenAI 兼容 / Agnes | 标准 `/images/generations` 接口，兼容 DALL-E、CogView、通义万相等 |
+| 文生视频 | Agnes / 通用异步轮询 / 通用同步 | 创建与轮询路径、字段名均可在「参数」里改，适配各家视频 API |
+| TTS 语音 | Edge TTS / OpenAI 兼容 | Edge TTS 免费，无需 API Key |
+
+## 图传（参考素材公网化）
+
+生成图片/视频时，部分上游接口只接受**公网可访问**的参考素材地址。Kino 内置图传：本地素材先上传到对象存储换成公网 URL，再交给模型；未配置时自动回退 base64，不影响主流程。
+
+**两种模式**（设置 → 图传）：
+
+| 模式 | 说明 | 必填 |
+|------|------|------|
+| S3 兼容 | MinIO / Cloudflare R2 / AWS S3 / 腾讯 COS / 七牛 | Endpoint、Bucket、AK/SK |
+| 本地目录 | 落到 `output/media_host/`，靠反向代理或隧道对外提供 | 公网地址前缀 |
+
+- **公网地址前缀**是对象 key 之前的完整前缀（含桶或 CDN 路径），如 `https://media.example.com/kino-media`；S3 模式下留空则返回 7 天预签名地址。
+- 对象按内容 sha256 命名，同内容重复上传自动复用；key 形如 `kino/refs/2026/12/02/<hash>.png`。
+- 提供「测试连接」：写入 → 公网读取 → 删除，全流程实测。
+
+**素材换链发生在这些位置**：
+
+1. 会话素材上传后，接口返回 `public_url`；`list_materials` 也会带上 `public_url`。
+2. `generate_video` 的 `image` 参数传本地路径（`/output/...`、`/uploads/...`）时，自动先上图传再生成；图传不可用才回退 data URI。
+3. `generate_image` 返回的 b64 图片会同步一份到图传，返回公网地址。
+4. Agent 也可显式调用 `publish_media` 工具批量上传。
+
+**用 compose 起一个 MinIO**（可选，不影响默认部署）：
+
+```bash
+docker compose --profile minio up -d --build
+```
+
+启动后在「设置 → 图传」填：Endpoint `http://minio:9000`、Bucket `kino-media`、AK/SK 为 `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD`，寻址方式选 Path-style；公网地址前缀填 `http://<服务器IP>:9000/kino-media`（或反代后的域名）。桶默认被设为 public-read，仅用于公开可读的生成素材，不要往里放私有文件。
+
+**图传相关接口**：
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET/PUT | `/api/media-host` | 读取/保存图传配置（secret 打码） |
+| POST | `/api/media-host/test` | 连接测试（写入/读取/删除） |
+| POST | `/api/media-host/upload` | 上传单个文件，返回公网 URL |
+| POST | `/api/media-host/ensure` | 批量把本地路径换成公网 URL |
 
 ## 架构设计
 
@@ -130,9 +177,9 @@ python3 run_web.py
 ```
 kino/
 ├── agent/              # Agent 核心（Agent 循环、工具执行）
-├── core/               # 核心基础设施（配置管理、工具基类）
+├── core/               # 核心基础设施（配置管理、工具基类、图传）
 ├── llm/                # LLM 客户端（OpenAI 兼容 + Anthropic）
-├── media_tools/        # 媒体工具（文生图/文生视频/TTS/FFmpeg/帧提取/文件操作）
+├── media_tools/        # 媒体工具（文生图/文生视频/TTS/FFmpeg/帧提取/图传上传）
 ├── pipeline/           # 视频生成流水线编排
 ├── prompt/             # 提示词管理（系统提示词、ReAct/Plan 模板）
 ├── providers/          # 第三方 API 客户端

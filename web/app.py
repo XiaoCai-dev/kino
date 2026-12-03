@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import (
     FastAPI,
+    Body,
     File,
     UploadFile,
     WebSocket,
@@ -38,6 +39,7 @@ from pipeline.orchestrator import VideoOrchestrator, VideoProject
 from media_tools import build_default_registry, build_registry_without_agnes
 from core.config_manager import get_manager
 from core.library_manager import get_library_manager
+from core.media_host import MediaHostError, get_media_host
 from core.skill_manager import get_skill_manager
 from core.task_manager import get_task_manager
 from web.chat_manager import chat_manager
@@ -139,11 +141,15 @@ async def upload_file(file: UploadFile = File(...)):
 
     logger.info(f"文件上传: {file.filename} -> {save_path} ({len(content)} bytes)")
 
+    public_url = await get_media_host().ensure_public_url_async(str(save_path))
+
     return {
         "success": True,
         "filename": file.filename,
         "category": category,
         "path": str(save_path),
+        "url": f"/{save_path.relative_to(BASE_DIR).as_posix()}",
+        "public_url": public_url or "",
         "size": len(content),
     }
 
@@ -585,6 +591,197 @@ async def activate_model(category: str, config_id: str):
         raise HTTPException(status_code=400, detail=str(e))
 
 
+# ==================== 设置：渠道与项目模型 ====================
+
+@app.get("/api/settings")
+async def get_settings():
+    """设置页数据：渠道（含已添加模型）+ 四类项目模型的当前选择。"""
+    return get_manager().get_settings()
+
+
+@app.post("/api/channels")
+async def add_channel(request: Request):
+    """新增模型渠道（Base URL + API Key）。"""
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="请求体必须是 JSON")
+    try:
+        channel = get_manager().add_channel(body)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return {"success": True, "channel": channel}
+
+
+@app.put("/api/channels/{channel_id}")
+async def update_channel(channel_id: str, request: Request):
+    """更新渠道。api_key 留空则保留原值，避免前端回填打码值。"""
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="请求体必须是 JSON")
+    try:
+        channel = get_manager().update_channel(channel_id, body)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    if not channel:
+        raise HTTPException(status_code=404, detail="渠道不存在")
+    chat_manager.refresh_all_registries()
+    return {"success": True, "channel": channel}
+
+
+@app.delete("/api/channels/{channel_id}")
+async def delete_channel(channel_id: str):
+    """删除渠道（仍被项目模型引用时拒绝）。"""
+    try:
+        ok = get_manager().delete_channel(channel_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    if not ok:
+        raise HTTPException(status_code=404, detail="渠道不存在")
+    return {"success": True}
+
+
+@app.post("/api/channels/{channel_id}/fetch-models")
+async def fetch_channel_models(channel_id: str):
+    """拉取该渠道的上游模型列表（GET {base_url}/models）。"""
+    try:
+        models = await get_manager().fetch_upstream_models(channel_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return {"success": True, "models": models}
+
+
+@app.post("/api/channels/{channel_id}/models")
+async def add_channel_models(channel_id: str, request: Request):
+    """把上游模型加入渠道模型库（支持全选后批量提交）。"""
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="请求体必须是 JSON")
+    model_ids = body.get("models") or []
+    if not isinstance(model_ids, list) or not model_ids:
+        raise HTTPException(status_code=400, detail="请提供要添加的模型列表")
+    try:
+        result = get_manager().add_channel_models(channel_id, model_ids)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return {"success": True, "added": result["added"]}
+
+
+@app.delete("/api/channels/{channel_id}/models/{model_id}")
+async def remove_channel_model(channel_id: str, model_id: str):
+    """从渠道模型库移除一个模型（被项目使用时拒绝）。"""
+    try:
+        ok = get_manager().remove_channel_model(channel_id, model_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    if not ok:
+        raise HTTPException(status_code=404, detail="模型不存在")
+    return {"success": True}
+
+
+@app.put("/api/project-models/{category}")
+async def set_project_model(category: str, request: Request):
+    """为某一类能力（llm/image/video/tts）选定渠道下的具体模型。"""
+    if category not in ("llm", "image", "video", "tts"):
+        raise HTTPException(status_code=400, detail=f"未知类别: {category}")
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="请求体必须是 JSON")
+    try:
+        cfg = get_manager().set_project_model(
+            category, body.get("channel_id", ""), body.get("model", "")
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    # 立即让现有会话用上新模型
+    chat_manager.refresh_all_registries()
+    return {"success": True, "config": cfg}
+
+
+# ==================== 图传（媒体托管） ====================
+
+def _media_host_payload(result: Dict[str, Any]) -> Dict[str, Any]:
+    """统一图传接口返回体（secret 已在 get_config 内打码）。"""
+    return {"success": True, **result}
+
+
+@app.get("/api/media-host")
+async def get_media_host_settings():
+    """图传配置（secret 打码）+ 是否就绪。"""
+    return _media_host_payload({"config": get_media_host().get_config()})
+
+
+@app.put("/api/media-host")
+async def update_media_host_settings(request: Request):
+    """保存图传配置。access_key/secret_key 留空表示保留原值。"""
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="请求体必须是 JSON")
+    try:
+        cfg = get_media_host().update_config(body)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    logger.info(f"图传配置已更新: provider={cfg.get('provider')}, enabled={cfg.get('enabled')}")
+    return _media_host_payload({"config": cfg})
+
+
+@app.post("/api/media-host/test")
+async def test_media_host():
+    """连接测试：写入 → 公网读取 → 删除，全流程实测。"""
+    result = await asyncio.to_thread(get_media_host().test)
+    return _media_host_payload(result)
+
+
+@app.post("/api/media-host/upload")
+async def upload_to_media_host(file: UploadFile = File(...)):
+    """把单个文件直传到图床，返回公网 URL。"""
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="文件名不能为空")
+    content = await file.read()
+    try:
+        result = await asyncio.to_thread(
+            get_media_host().put_bytes,
+            content,
+            Path(file.filename).suffix,
+            file.content_type or "",
+            file.filename,
+        )
+    except MediaHostError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:  # noqa: BLE001
+        logger.error(f"图传上传失败: {e}")
+        raise HTTPException(status_code=500, detail=f"图传上传失败: {e}")
+    return _media_host_payload(result)
+
+
+@app.post("/api/media-host/ensure")
+async def ensure_media_host_urls(request: Request):
+    """批量把本地路径 / localhost URL 换成公网 URL（已公网的原样返回）。
+
+    Body: {"sources": ["/uploads/xxx/a.png", "https://..."]}
+    """
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="请求体必须是 JSON")
+    sources = body.get("sources") or []
+    if not isinstance(sources, list) or not sources:
+        raise HTTPException(status_code=400, detail="请提供 sources 列表")
+    host = get_media_host()
+    items: List[Dict[str, Any]] = []
+    for source in sources[:50]:
+        source = str(source or "").strip()
+        if not source:
+            continue
+        url = await host.ensure_public_url_async(source)
+        items.append({"source": source, "url": url, "ok": bool(url)})
+    return _media_host_payload({"items": items, "ready": host.is_ready()})
+
+
 # ==================== 聊天会话 API ====================
 
 @app.post("/api/chat/sessions")
@@ -656,6 +853,28 @@ def _classify_file(filename: str) -> str:
         return "other"
 
 
+def _materials_meta_path(materials_dir: Path) -> Path:
+    """素材元数据文件路径（存放每个素材的显示名称/描述，不影响实际文件名）。"""
+    return materials_dir / ".materials_meta.json"
+
+
+def _load_materials_meta(materials_dir: Path) -> Dict[str, Dict[str, str]]:
+    """加载素材元数据，key 为 "category/filename"。"""
+    meta_path = _materials_meta_path(materials_dir)
+    if not meta_path.exists():
+        return {}
+    try:
+        return json.loads(meta_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return {}
+
+
+def _save_materials_meta(materials_dir: Path, meta: Dict[str, Dict[str, str]]) -> None:
+    meta_path = _materials_meta_path(materials_dir)
+    meta_path.parent.mkdir(parents=True, exist_ok=True)
+    meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 @app.post("/api/chat/sessions/{session_id}/materials")
 async def upload_session_material(session_id: str, file: UploadFile = File(...)):
     """上传素材到指定会话的素材库。"""
@@ -680,11 +899,16 @@ async def upload_session_material(session_id: str, file: UploadFile = File(...))
 
     logger.info(f"会话 {session_id} 素材上传: {file.filename} -> {save_path} ({len(content)} bytes)")
 
+    # 素材即参考：先上图传换公网地址，Agent 后续可以直接引用
+    public_url = await get_media_host().ensure_public_url_async(str(save_path))
+
     return {
         "success": True,
         "filename": file.filename,
         "category": category,
         "path": str(save_path),
+        "url": f"/{save_path.relative_to(BASE_DIR).as_posix()}",
+        "public_url": public_url or "",
         "size": len(content),
         "session_id": session_id,
     }
@@ -700,6 +924,7 @@ async def list_session_materials(session_id: str, category: str = ""):
     materials_dir = session.get_materials_dir()
     categories = [category] if category else ["images", "videos", "text", "other"]
     result = {}
+    meta = _load_materials_meta(materials_dir)
 
     for cat in categories:
         cat_dir = materials_dir / cat
@@ -707,11 +932,14 @@ async def list_session_materials(session_id: str, category: str = ""):
         if cat_dir.exists():
             for f in cat_dir.iterdir():
                 if f.is_file():
+                    item_meta = meta.get(f"{cat}/{f.name}", {})
                     files.append({
                         "name": f.name,
                         "size": f.stat().st_size,
                         "path": str(f),
                         "category": cat,
+                        "display_name": item_meta.get("display_name", ""),
+                        "description": item_meta.get("description", ""),
                     })
         result[cat] = files
 
@@ -720,6 +948,40 @@ async def list_session_materials(session_id: str, category: str = ""):
         "session_id": session_id,
         "materials": result,
         "total": sum(len(v) for v in result.values()),
+    }
+
+
+@app.put("/api/chat/sessions/{session_id}/materials/{category}/{filename}")
+async def update_session_material(session_id: str, category: str, filename: str, payload: Dict[str, Any] = Body(default={})):
+    """更新素材的显示名称/描述（不改动实际文件名）。"""
+    session = chat_manager.get_session(session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="会话不存在")
+
+    materials_dir = session.get_materials_dir()
+    file_path = materials_dir / category / filename
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="素材不存在")
+
+    payload = payload or {}
+    display_name = (payload.get("display_name") or "").strip()
+    description = (payload.get("description") or "").strip()
+
+    meta = _load_materials_meta(materials_dir)
+    key = f"{category}/{filename}"
+    if display_name or description:
+        meta[key] = {"display_name": display_name, "description": description}
+    elif key in meta:
+        del meta[key]
+    _save_materials_meta(materials_dir, meta)
+
+    logger.info(f"会话 {session_id} 素材更新: {key} -> display_name={display_name!r}")
+    return {
+        "success": True,
+        "category": category,
+        "filename": filename,
+        "display_name": display_name,
+        "description": description,
     }
 
 
@@ -738,6 +1000,13 @@ async def delete_session_material(session_id: str, category: str, filename: str)
 
     file_path.unlink()
     session.refresh_materials_prompt()
+
+    # 同步清理元数据
+    meta = _load_materials_meta(materials_dir)
+    key = f"{category}/{filename}"
+    if key in meta:
+        del meta[key]
+        _save_materials_meta(materials_dir, meta)
 
     logger.info(f"会话 {session_id} 素材删除: {category}/{filename}")
     return {"success": True, "message": f"素材 {filename} 已删除"}

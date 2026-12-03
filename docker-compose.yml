@@ -15,4 +15,49 @@ services:
       - ./.env:/app/.env:ro
     environment:
       - PYTHONUNBUFFERED=1
+      # 可选：指向下面的 minio 服务（同时在「设置 → 图传」里填同样的 Endpoint）
+      - MEDIA_HOST_ENABLED=${MEDIA_HOST_ENABLED:-false}
+      - MEDIA_HOST_PROVIDER=${MEDIA_HOST_PROVIDER:-s3}
+      - MEDIA_HOST_ENDPOINT=${MEDIA_HOST_ENDPOINT:-http://minio:9000}
+      - MEDIA_HOST_BUCKET=${MEDIA_HOST_BUCKET:-kino-media}
+      - MEDIA_HOST_ACCESS_KEY=${MEDIA_HOST_ACCESS_KEY:-}
+      - MEDIA_HOST_SECRET_KEY=${MEDIA_HOST_SECRET_KEY:-}
+      - MEDIA_HOST_PUBLIC_BASE_URL=${MEDIA_HOST_PUBLIC_BASE_URL:-}
     restart: unless-stopped
+
+  # ===== 图传（可选）：docker compose --profile minio up -d --build =====
+  # 不启用图传时这些服务不会被启动，默认部署完全不受影响。
+  minio:
+    image: minio/minio:latest
+    container_name: kino-minio
+    profiles: ["minio"]
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-kino}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-kino-minio-pass}
+    volumes:
+      - ./data/minio:/data
+    ports:
+      # 9000 是「媒体公网端口」：上游模型要能直接抓到图片，必须对外可达
+      - "9000:9000"
+      # 9001 是控制台，建议只本机访问
+      - "127.0.0.1:9001:9001"
+    restart: unless-stopped
+
+  minio-init:
+    image: minio/mc:latest
+    container_name: kino-minio-init
+    profiles: ["minio"]
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      until mc alias set local http://minio:9000 $${MINIO_ROOT_USER:-kino} $${MINIO_ROOT_PASSWORD:-kino-minio-pass}; do sleep 1; done;
+      mc mb -p local/$${MINIO_BUCKET:-kino-media} || true;
+      mc anonymous set download local/$${MINIO_BUCKET:-kino-media} || true;
+      echo '[minio-init] bucket ready';
+      exit 0;"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-kino}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-kino-minio-pass}
+      MINIO_BUCKET: ${MEDIA_HOST_BUCKET:-kino-media}

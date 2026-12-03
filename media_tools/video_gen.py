@@ -69,8 +69,10 @@ class VideoGenTool(ToolBase):
     description = (
         "根据文本提示词生成视频，支持文生视频和图生视频两种模式。"
         "图生视频模式：传入 image 参数（首帧图片），结合 prompt 描述画面运动。"
-        "image 参数支持两种形式：1) generate_image 返回的 http(s) 图片 URL；"
-        "2) extract_last_frame 返回的本地 frame_path（工具内部自动转为 data URI 上传，无需手动处理）。"
+        "image 参数支持三种形式：1) generate_image 返回的 http(s) 图片 URL；"
+        "2) 本地帧路径（extract_last_frame 的 frame_path）——若图传已启用会先上传换公网 URL，"
+        "否则自动转 data URI 上传，无需手动处理；"
+        "3) publish_media 返回的图床公网地址。"
         "连续镜头必须将上一镜头 extract_last_frame 返回的 frame_path 作为本镜头的 image，保证画面连贯。"
         "返回视频下载 URL。"
         "duration 参数控制视频时长（秒），由模型根据内容决定。"
@@ -179,21 +181,18 @@ class VideoGenTool(ToolBase):
                 ),
             )
 
-        # 验证图片：外部 API 需要可访问的图片内容。
-        # 支持 http(s) URL 直传；本地路径（绝对路径或 /output/... 相对 URL）自动转 data URI 上传，
-        # 这样 extract_last_frame 返回的尾帧可以直接复用，保证连续镜头的画面一致性。
-        if image and not image.startswith(("http://", "https://")):
-            logger.info(f"视频生成收到本地图片路径，转为 data URI 上传: {image}")
-            data_uri = self._local_image_to_data_uri(image)
-            if data_uri:
-                image = data_uri
-            else:
+        # 参考图换链：本地图片优先上传图床换成公网 URL；
+        # 图床未配置或上传失败时，回退为 data URI 内联上传（原逻辑）。
+        if image:
+            image = await self._resolve_image_ref(image)
+            if not image:
                 return ToolResult(
                     success=False,
                     error=(
                         f"image 参数必须是 http(s) URL 或存在的本地图片路径，收到: {image}。"
-                        "可传入 generate_image 返回的图片 URL，"
-                        "或 extract_last_frame 返回的 frame_path（尾帧本地路径）。"
+                        "可传入 generate_image 返回的图片 URL、"
+                        "extract_last_frame 返回的 frame_path（尾帧本地路径），"
+                        "或在「设置 → 图传」里配置文件托管后再传本地素材。"
                     ),
                 )
 
@@ -246,6 +245,32 @@ class VideoGenTool(ToolBase):
             )
 
     # ==================== 本地图片处理 ====================
+
+    async def _resolve_image_ref(self, image: str) -> str:
+        """把参考图换成上游可读取的地址：公网 URL 直通，本地路径走图床，失败回退 data URI。"""
+        image = (image or "").strip()
+        if not image:
+            return ""
+
+        from core.media_host import get_media_host
+
+        host = get_media_host()
+        if image.startswith(("http://", "https://")):
+            # 公网地址原样透传；localhost 地址由图床映射成本地文件后重新上传
+            if host.is_ready():
+                hosted = await host.ensure_public_url_async(image)
+                if hosted:
+                    return hosted
+            return image
+
+        if host.is_ready():
+            hosted = await host.ensure_public_url_async(image)
+            if hosted:
+                logger.info(f"参考图已上传图传，使用公网地址: {image} -> {hosted[:120]}")
+                return hosted
+
+        logger.info(f"图传不可用，参考图转为 data URI 上传: {image}")
+        return self._local_image_to_data_uri(image) or ""
 
     @staticmethod
     def _local_image_to_data_uri(image: str) -> Optional[str]:

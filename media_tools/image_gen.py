@@ -147,6 +147,7 @@ class ImageGenTool(ToolBase):
             return ToolResult(success=False, error=f"图片生成失败: {e}")
 
         images = []
+        local_paths = []
         for item in data.get("data", []):
             # 优先 URL 格式
             if item.get("url"):
@@ -155,7 +156,11 @@ class ImageGenTool(ToolBase):
             elif item.get("b64_json"):
                 url_path = self._save_b64(item["b64_json"])
                 if url_path:
-                    images.append(url_path)
+                    # 图床可用时同时换成公网地址，方便直接作为后续参考素材
+                    public_url = await self._publish(url_path)
+                    images.append(public_url or url_path)
+                    if public_url:
+                        local_paths.append(url_path)
 
         if not images:
             return ToolResult(
@@ -165,11 +170,29 @@ class ImageGenTool(ToolBase):
             )
 
         logger.info(f"图片生成成功: {len(images)} 张, size={size}")
+        result_data = {"images": images, "count": len(images), "size": size}
+        if local_paths:
+            result_data["local_paths"] = local_paths
         return ToolResult(
             success=True,
-            data={"images": images, "count": len(images), "size": size},
+            data=result_data,
             raw=data,
         )
+
+    @staticmethod
+    async def _publish(local_path: str) -> Optional[str]:
+        """把本地图片上传图床，返回公网 URL；图床未启用时返回 None。"""
+        from core.media_host import get_media_host
+
+        host = get_media_host()
+        if not host.is_ready():
+            return None
+        try:
+            return await host.ensure_public_url_async(local_path)
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"生成图片上传图床失败，保留本地地址: {e}")
+            return None
+
 
     def _save_b64(self, b64_data: str) -> Optional[str]:
         """将 base64 编码的图片保存到本地文件，返回可访问的 URL 路径。

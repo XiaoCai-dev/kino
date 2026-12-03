@@ -25,5 +25,8 @@ edge-tts>=6.1.0
 # 图片处理（占位图生成）
 Pillow>=10.0.0
 
+# 图传：S3 兼容对象存储（MinIO / R2 / AWS / COS / 七牛）
+boto3>=1.34.0
+
 # FFmpeg 视频合成（后续模块需要）
 # ffmpeg-python>=0.2.0

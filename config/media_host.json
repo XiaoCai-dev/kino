@@ -1,0 +1,15 @@
+{
+  "enabled": false,
+  "provider": "s3",
+  "endpoint": "",
+  "region": "us-east-1",
+  "bucket": "",
+  "access_key": "",
+  "secret_key": "",
+  "public_base_url": "",
+  "path_prefix": "kino",
+  "path_style": true,
+  "url_ttl": 604800,
+  "max_upload_mb": 512,
+  "last_test": {}
+}

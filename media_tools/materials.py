@@ -24,8 +24,8 @@ class ListMaterialsTool(ToolBase):
     description = (
         "列出当前会话素材库中的所有素材文件，并返回详细内容。\n"
         "- 文本文件：返回完整文本内容\n"
-        "- 图片文件：返回尺寸、可访问 URL\n"
-        "- 视频文件：返回时长、分辨率\n"
+        "- 图片文件：返回尺寸、可访问 URL、图床公网地址（public_url）\n"
+        "- 视频文件：返回时长、分辨率、图床公网地址（public_url）\n"
         "在生成视频前必须调用此工具，了解用户上传的素材内容，"
         "从而根据素材生成贴合用户意图的视频。"
     )
@@ -71,6 +71,19 @@ class ListMaterialsTool(ToolBase):
             return "/" + str(rel).replace("\\", "/")
         except ValueError:
             return str(file_path)
+
+    async def _get_public_url(self, file_path: Path) -> str:
+        """图床可用时返回公网地址，否则返回空字符串（不阻塞素材列表）。"""
+        try:
+            from core.media_host import get_media_host
+
+            host = get_media_host()
+            if not host.is_ready():
+                return ""
+            return await host.ensure_public_url_async(str(file_path)) or ""
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"素材上传图床失败 {file_path}: {e}")
+            return ""
 
     # 支持的文本编码列表（按优先级排序）
     _ENCODINGS = ["utf-8", "gbk", "gb2312", "gb18030", "big5", "latin-1"]
@@ -212,8 +225,14 @@ class ListMaterialsTool(ToolBase):
                     item.update(self._get_image_info(f))
                     # 添加 base64 数据供多模态模型理解图片内容
                     item["image_data"] = self._get_image_base64(f)
+                    public_url = await self._get_public_url(f)
+                    if public_url:
+                        item["public_url"] = public_url
                 elif cat == "videos":
                     item.update(self._get_video_info(f))
+                    public_url = await self._get_public_url(f)
+                    if public_url:
+                        item["public_url"] = public_url
 
                 materials.append(item)
 
