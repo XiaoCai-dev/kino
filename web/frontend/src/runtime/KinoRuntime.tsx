@@ -38,7 +38,7 @@ import type {
 
 // ==================== 内部消息模型 ====================
 
-export interface KinoToolEvent {
+interface KinoToolEvent {
   id: string;
   name: string;
   args: Record<string, unknown>;
@@ -46,14 +46,14 @@ export interface KinoToolEvent {
   error?: string;
 }
 
-export interface KinoUserMessage {
+interface KinoUserMessage {
   id: string;
   role: "user";
   text: string;
   createdAt: Date;
 }
 
-export interface KinoAssistantMessage {
+interface KinoAssistantMessage {
   id: string;
   role: "assistant";
   text: string;
@@ -64,7 +64,7 @@ export interface KinoAssistantMessage {
   isError: boolean;
 }
 
-export type KinoMessage = KinoUserMessage | KinoAssistantMessage;
+type KinoMessage = KinoUserMessage | KinoAssistantMessage;
 
 let idCounter = 0;
 function nextId(prefix: string): string {
@@ -128,7 +128,7 @@ function extractMediaFromToolResult(toolName: string, rawContent: string): Media
 }
 
 /** 把后端持久化的 OpenAI 风格历史消息，还原成 KinoMessage[]（用于打开会话/刷新页面）。 */
-export function historyToKinoMessages(history: ChatHistoryMessage[]): KinoMessage[] {
+function historyToKinoMessages(history: ChatHistoryMessage[]): KinoMessage[] {
   const result: KinoMessage[] = [];
   let draft: KinoAssistantMessage | null = null;
 

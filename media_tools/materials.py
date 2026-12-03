@@ -8,10 +8,8 @@
 """
 from __future__ import annotations
 
-import asyncio
-import os
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict
 
 from core.tools.base import ToolBase, ToolResult
 from logger import logger
@@ -44,11 +42,6 @@ class ListMaterialsTool(ToolBase):
     _BASE_DIR = Path(__file__).resolve().parent.parent
     _UPLOAD_DIR = _BASE_DIR / "uploads"
     _CATEGORIES = ["images", "videos", "text", "other"]
-    _EXT_MAP = {
-        "images": (".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp"),
-        "videos": (".mp4", ".mov", ".avi", ".mkv", ".webm"),
-        "text": (".txt", ".md", ".json"),
-    }
     _TEXT_PREVIEW_LIMIT = 3000  # 文本内容预览最大字符数
     _IMAGE_BASE64_LIMIT = 4 * 1024 * 1024  # 图片 base64 编码上限 4MB（避免 token 爆炸）
 
@@ -56,13 +49,6 @@ class ListMaterialsTool(ToolBase):
         self.session_id = session_id
         # 会话级素材目录
         self.materials_dir = self._UPLOAD_DIR / session_id if session_id else self._UPLOAD_DIR
-
-    def _classify(self, ext: str) -> str:
-        ext = ext.lower()
-        for cat, exts in self._EXT_MAP.items():
-            if ext in exts:
-                return cat
-        return "other"
 
     def _get_file_url(self, file_path: Path) -> str:
         """构造可通过 Web 访问的 URL 路径。"""

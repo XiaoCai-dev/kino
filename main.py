@@ -102,7 +102,6 @@ def main():
         if result:
             content = result.content or ""
             if "<think>" in content and "</think>" in content:
-                think = content.split("<think>")[1].split("</think>")[0].strip()
                 answer = content.split("</think>")[1].strip()
             else:
                 answer = content.strip()

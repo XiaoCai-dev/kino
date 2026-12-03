@@ -28,6 +28,7 @@ from typing import Any, Dict, Optional
 import httpx
 
 from core.tools.base import ToolBase, ToolResult, with_retry
+from core.workspace import SessionWorkspace
 from logger import logger
 
 
@@ -54,7 +55,12 @@ class ImageGenTool(ToolBase):
         "required": ["prompt"],
     }
 
-    def __init__(self, config: Optional[Dict[str, Any]] = None, session_id: str = "") -> None:
+    def __init__(
+        self,
+        config: Optional[Dict[str, Any]] = None,
+        session_id: str = "",
+        workspace: SessionWorkspace | None = None,
+    ) -> None:
         self.config = config or {}
         self.provider = self.config.get("provider", "openai_compatible")
         self.api_key = self.config.get("api_key", "")
@@ -66,12 +72,15 @@ class ImageGenTool(ToolBase):
         # 会话级输出目录：output/<session_id>/[<task_id>/]images/
         self._session_id = session_id
         self._task_id = ""
+        self.workspace = workspace
 
     def set_task_id(self, task_id: str) -> None:
         """设置当前任务 ID，b64 图片落到 output/<session>/<task>/images/。"""
         self._task_id = task_id or ""
 
     def _resolve_output_dir(self) -> str:
+        if self.workspace is not None:
+            return str(self.workspace.task_path(self._task_id, "images"))
         parts = [self._base_dir, "output"]
         if self._session_id:
             parts.append(self._session_id)

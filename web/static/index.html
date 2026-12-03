@@ -59,6 +59,28 @@
             box-sizing: border-box;
         }
 
+        button,
+        input,
+        textarea,
+        select {
+            font: inherit;
+        }
+
+        button:focus-visible,
+        [role="button"]:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible,
+        select:focus-visible,
+        [tabindex]:focus-visible {
+            outline: 2px solid var(--text-secondary);
+            outline-offset: 2px;
+        }
+
+        ::selection {
+            background: var(--accent-soft);
+            color: var(--text-primary);
+        }
+
         body {
             font-family: system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
             background: var(--bg-primary);
@@ -73,7 +95,8 @@
 
         /* ===== 侧边栏 ===== */
         .sidebar {
-            width: 260px;
+            width: var(--sidebar-width, 260px);
+            min-width: var(--sidebar-width, 260px);
             background: var(--bg-secondary);
             display: flex;
             flex-direction: column;
@@ -157,7 +180,6 @@
         }
         .sidebar {
             transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            min-width: 260px;
         }
         .sidebar.resizing {
             transition: none;
@@ -1422,6 +1444,61 @@
             letter-spacing: -0.3px;
         }
 
+        /* ===== 任务状态栏 ===== */
+        .task-status-bar {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-left: auto;
+            padding: 5px 10px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-size: 11px;
+            line-height: 1;
+            white-space: nowrap;
+        }
+        .task-status-bar[hidden] {
+            display: none;
+        }
+        .task-status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            flex-shrink: 0;
+        }
+        .task-status-bar.active .task-status-dot {
+            background: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+            animation: taskPulse 1.2s ease-in-out infinite;
+        }
+        .task-status-bar.done .task-status-dot {
+            background: #34c759;
+        }
+        .task-status-bar.failed .task-status-dot {
+            background: var(--error);
+        }
+        @keyframes taskPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+        @media (max-width: 640px) {
+            .task-status-bar {
+                max-width: 46vw;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .task-status-bar.active .task-status-dot,
+            .typing-cursor,
+            .assistant-waiting::after {
+                animation: none;
+            }
+        }
+
         /* ===== 消息列表 ===== */
         .messages-container {
             flex: 1;
@@ -1476,7 +1553,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 16px;
+            padding: 16px 16px 80px;
             gap: 20px;
             max-width: 720px;
             margin: 0 auto;
@@ -1499,21 +1576,13 @@
             letter-spacing: -0.8px;
         }
 
-        .welcome-subtitle {
-            font-size: 13px;
-            color: var(--text-muted);
-            text-align: center;
-            max-width: 480px;
-            line-height: 1.5;
-        }
-
         .welcome-input-wrapper {
             display: flex;
             flex-direction: column;
             gap: 0;
             background: var(--bg-secondary);
             border: 1px solid var(--border);
-            border-radius: var(--radius);
+            border-radius: 16px;
             padding: 10px 10px 10px 14px;
             transition: border-color var(--transition);
             width: 100%;
@@ -1761,7 +1830,32 @@
         }
 
         .typing-cursor {
-            display: none;
+            display: inline-block;
+            width: 6px;
+            height: 14px;
+            margin-left: 3px;
+            vertical-align: text-bottom;
+            background: var(--text-secondary);
+            animation: cursorBlink 1s steps(2, start) infinite;
+        }
+        @keyframes cursorBlink {
+            to { visibility: hidden; }
+        }
+        .assistant-waiting {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+        .assistant-waiting::after {
+            content: '…';
+            width: 16px;
+            animation: cursorBlink 1s steps(2, start) infinite;
+        }
+        .message-content.empty-response {
+            color: var(--text-muted);
+            font-style: italic;
         }
 
         /* ===== 工具调用卡片 ===== */
@@ -2277,6 +2371,56 @@
             height: 6px;
             background: var(--accent);
             border-radius: 50%;
+        }
+
+        /* 输入框加号菜单 */
+        .composer-menu-anchor {
+            position: relative;
+            display: flex;
+        }
+
+        .composer-add-menu {
+            display: none;
+            position: absolute;
+            left: 0;
+            bottom: calc(100% + 8px);
+            width: 220px;
+            padding: 4px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.02);
+            z-index: 110;
+            animation: skillPopupSlideIn 0.16s ease-out;
+        }
+
+        .composer-add-menu.visible {
+            display: block;
+        }
+
+        .composer-add-menu-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .composer-add-menu-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .composer-add-menu-item + .composer-add-menu-item {
+            border-top: 1px solid var(--border);
+            border-radius: 0 0 8px 8px;
         }
 
         /* Skill 弹出层 */
@@ -3480,194 +3624,380 @@
             margin-top: 12px; gap: 8px;
         }
 
-        /* ===== 任务状态栏 ===== */
-        .task-status-bar {
-            display: none !important;
-            align-items: center;
-            gap: 6px;
-            padding: 4px 16px;
+        /* ===== Skill 技能页面 ===== */
+        .skill-page {
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 36px 32px 48px;
+        }
+        .skill-page-heading {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+        .skill-page-kicker {
+            margin-bottom: 8px;
+            color: var(--text-muted);
             font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+        }
+        .skill-page-title {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.8px;
+            line-height: 1.2;
+        }
+        .skill-page-subtitle {
+            margin-top: 8px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .skill-page-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .skill-action-btn {
+            height: 40px;
+            padding: 0 15px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: transform var(--transition), background var(--transition), border-color var(--transition);
+        }
+        .skill-action-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--text-muted);
+            transform: translateY(-1px);
+        }
+        .skill-action-btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--bg-primary);
+        }
+        .skill-action-btn.primary:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+        .skill-panel {
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: var(--bg-primary);
+            box-shadow: var(--shadow);
+        }
+        .skill-panel-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 18px;
             border-bottom: 1px solid var(--border);
+        }
+        .skill-search {
+            width: min(420px, 100%);
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            background: var(--bg-secondary);
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            transition: border-color var(--transition), background var(--transition);
+        }
+        .skill-search:focus-within {
+            border-color: var(--text-muted);
+            background: var(--bg-primary);
+        }
+        .skill-search input {
+            width: 100%;
+            min-width: 0;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 13px;
+        }
+        .skill-search input::placeholder {
+            color: var(--text-muted);
+        }
+        .skill-count {
+            margin-left: auto;
+            padding: 5px 10px;
+            border-radius: 999px;
             background: var(--bg-secondary);
             color: var(--text-secondary);
-            flex-shrink: 0;
+            font-size: 12px;
+            white-space: nowrap;
         }
-        .task-status-bar.visible {
-            display: flex;
+        .skill-view-body {
+            min-height: 320px;
+            padding: 20px;
         }
-        .task-status-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--text-muted);
-            flex-shrink: 0;
-        }
-        .task-status-bar.active .task-status-dot {
-            background: var(--accent);
-            animation: taskPulse 1.2s ease-in-out infinite;
-        }
-        .task-status-bar.done .task-status-dot {
-            background: #34c759;
-        }
-        .task-status-bar.failed .task-status-dot {
-            background: var(--error);
-        }
-        @keyframes taskPulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
-        }
-        .task-status-id {
-            margin-left: auto;
-            color: var(--text-muted);
-            font-size: 10px;
-            font-family: monospace;
-        }
-
-        /* ===== Skill 技能页面 ===== */
         .skill-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
         }
         .skill-card {
-            background: var(--bg-secondary);
+            min-width: 0;
+            padding: 20px;
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 12px;
+            border-radius: 14px;
+            background: var(--bg-secondary);
             display: flex;
             flex-direction: column;
-            gap: 6px;
-            transition: border-color 0.2s;
+            gap: 16px;
+            transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
         }
         .skill-card:hover {
-            border-color: var(--accent);
+            border-color: var(--text-muted);
+            box-shadow: var(--shadow);
+            transform: translateY(-2px);
         }
         .skill-card.disabled {
-            opacity: 0.55;
+            opacity: 0.58;
         }
-        .skill-card-header {
+        .skill-card-top {
             display: flex;
-            align-items: center;
-            gap: 6px;
+            align-items: flex-start;
+            gap: 12px;
         }
         .skill-card-icon {
-            font-size: 18px;
+            width: 42px;
+            height: 42px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .skill-card-heading {
+            flex: 1;
+            min-width: 0;
+            padding-top: 1px;
+        }
+        .skill-card-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
         }
         .skill-card-title {
-            font-size: 14px;
-            font-weight: 600;
-            flex: 1;
+            min-width: 0;
             overflow: hidden;
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 650;
+            line-height: 1.35;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
         .skill-builtin-badge {
-            font-size: 10px;
-            padding: 1px 6px;
-            border-radius: 6px;
+            padding: 2px 7px;
+            border-radius: 999px;
             background: var(--accent-soft);
             color: var(--accent);
+            font-size: 10px;
+            font-weight: 600;
             flex-shrink: 0;
         }
         .skill-card-name {
-            font-size: 10px;
+            margin-top: 5px;
+            overflow: hidden;
             color: var(--text-muted);
-            font-family: monospace;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
         .skill-card-desc {
-            font-size: 12px;
-            color: var(--text-secondary);
             display: -webkit-box;
+            min-height: 4.95em;
+            overflow: hidden;
+            color: var(--text-secondary);
+            font-size: 13px;
+            line-height: 1.65;
             -webkit-line-clamp: 3;
             -webkit-box-orient: vertical;
-            overflow: hidden;
-            line-height: 1.4;
-            min-height: 2.8em;
+        }
+        .skill-card-footer {
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
         }
         .skill-card-meta {
             display: flex;
-            gap: 10px;
-            font-size: 11px;
+            align-items: center;
+            gap: 8px;
             color: var(--text-muted);
-        }
-        .skill-card-tools {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 4px;
-        }
-        .skill-tool-chip {
-            font-size: 10px;
-            font-family: monospace;
-            padding: 2px 6px;
-            border-radius: 6px;
-            background: var(--bg-tertiary);
-            color: var(--text-secondary);
-        }
-        .skill-card-actions {
-            display: flex;
-            gap: 6px;
-            margin-top: 2px;
-        }
-        .skill-card-actions button {
-            padding: 4px 12px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            background: var(--bg-tertiary);
-            color: var(--text-secondary);
             font-size: 11px;
+        }
+        .skill-meta-pill {
+            padding: 5px 8px;
+            border-radius: 7px;
+            background: var(--bg-primary);
+            white-space: nowrap;
+        }
+        .skill-meta-pill strong {
+            margin-left: 3px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        .skill-delete-btn {
+            height: 30px;
+            padding: 0 9px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 12px;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: color var(--transition), background var(--transition), border-color var(--transition);
         }
-        .skill-card-actions button:hover {
-            background: var(--bg-hover);
-        }
-        .skill-card-actions button.danger {
+        .skill-delete-btn:hover {
+            border-color: color-mix(in srgb, var(--error) 30%, transparent);
+            background: color-mix(in srgb, var(--error) 8%, transparent);
             color: var(--error);
-            border-color: var(--error);
         }
-        .skill-card-actions button.danger:hover {
-            background: var(--error);
-            color: #fff;
-        }
-
-        /* Skill 启用开关 */
         .skill-toggle {
             position: relative;
-            width: 32px;
-            height: 18px;
+            width: 36px;
+            height: 20px;
             flex-shrink: 0;
+            margin-top: 2px;
         }
         .skill-toggle input {
+            position: absolute;
             opacity: 0;
-            width: 0;
-            height: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            cursor: pointer;
         }
         .skill-toggle-slider {
             position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            border-radius: 18px;
+            inset: 0;
+            border-radius: 999px;
             background: var(--bg-tertiary);
             border: 1px solid var(--border);
-            cursor: pointer;
-            transition: 0.2s;
+            pointer-events: none;
+            transition: background 0.2s, border-color 0.2s;
         }
         .skill-toggle-slider::before {
             content: '';
             position: absolute;
-            width: 12px;
-            height: 12px;
+            width: 14px;
+            height: 14px;
             border-radius: 50%;
             left: 2px;
             top: 2px;
             background: var(--text-muted);
-            transition: 0.2s;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+            transition: transform 0.2s, background 0.2s;
         }
         .skill-toggle input:checked + .skill-toggle-slider {
             background: var(--accent);
             border-color: var(--accent);
         }
         .skill-toggle input:checked + .skill-toggle-slider::before {
-            transform: translateX(14px);
+            transform: translateX(16px);
             background: #fff;
+        }
+        .skill-toggle input:focus-visible + .skill-toggle-slider {
+            outline: 2px solid var(--text-muted);
+            outline-offset: 2px;
+        }
+        .skill-empty {
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            text-align: center;
+        }
+        .skill-empty-icon {
+            width: 52px;
+            height: 52px;
+            margin-bottom: 14px;
+            border-radius: 16px;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .skill-empty-title {
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .skill-empty-desc {
+            margin-top: 6px;
+            font-size: 13px;
+        }
+        @media (max-width: 760px) {
+            .skill-page {
+                padding: 24px 16px 36px;
+            }
+            .skill-page-heading {
+                align-items: flex-start;
+                flex-direction: column;
+                margin-bottom: 20px;
+            }
+            .skill-page-actions {
+                width: 100%;
+            }
+            .skill-action-btn {
+                flex: 1;
+            }
+            .skill-panel-toolbar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+            .skill-search {
+                width: 100%;
+            }
+            .skill-count {
+                margin-left: 0;
+                align-self: flex-start;
+            }
+            .skill-view-body {
+                padding: 14px;
+            }
+            .skill-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         /* Skill 编辑器 */
@@ -3867,7 +4197,6 @@
 
         <div class="sidebar-footer">
             <button class="settings-entry-btn" onclick="openSettings()"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>设置</button>
-            <div style="margin-top: 8px;">Kino v1.0</div>
         </div>
     </div>
     <div class="sidebar-resize-handle" id="sidebarResizeHandle" title="拖拽调整宽度"></div>
@@ -3891,13 +4220,10 @@
                     素材库 <span id="materialsTabCount"></span>
                 </div>
             </div>
-        </div>
-
-        <!-- 任务状态栏（有任务时显示，切换会话后可恢复） -->
-        <div class="task-status-bar" id="taskStatusBar">
-            <span class="task-status-dot"></span>
-            <span id="taskStatusText"></span>
-            <span class="task-status-id" id="taskStatusId"></span>
+            <div class="task-status-bar" id="taskStatusBar" role="status" aria-live="polite" hidden>
+                <span class="task-status-dot" aria-hidden="true"></span>
+                <span id="taskStatusText">处理中...</span>
+            </div>
         </div>
 
         <!-- 视频库视图 -->
@@ -3938,14 +4264,36 @@
 
         <!-- Skill 技能视图 -->
         <div class="library-view" id="skillView">
-            <div class="library-toolbar">
-                <span class="library-toolbar-count" id="skillCount">0 项</span>
-                <input type="text" class="library-search" id="skillSearch" placeholder="搜索技能名称/描述..." oninput="onSkillSearch()">
-                <input type="file" id="skillImportInput" accept=".zip" style="display:none" onchange="importSkillPackage(this)">
-                <button class="library-select-toggle" onclick="document.getElementById('skillImportInput').click()">📦 导入压缩包</button>
-                <button class="library-select-toggle" onclick="showGithubImportDialog()">🔗 从 GitHub 导入</button>
+            <div class="skill-page">
+                <div class="skill-page-heading">
+                    <div>
+                        <div class="skill-page-kicker">Skill Workspace</div>
+                        <h1 class="skill-page-title">技能库</h1>
+                        <p class="skill-page-subtitle">导入、管理并启用技能，让视频创作流程更强大。</p>
+                    </div>
+                    <div class="skill-page-actions">
+                        <input type="file" id="skillImportInput" accept=".zip" style="display:none;" onchange="importSkillPackage(this)">
+                        <button class="skill-action-btn" onclick="document.getElementById('skillImportInput').click()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+                            导入压缩包
+                        </button>
+                        <button class="skill-action-btn primary" onclick="showGithubImportDialog()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.2-1.5 6.2-6.8A5.3 5.3 0 0 0 18.8 5a4.9 4.9 0 0 0-.1-3.7s-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C5.1.9 3.9 1.3 3.9 1.3A4.9 4.9 0 0 0 3.8 5a5.3 5.3 0 0 0-1.5 3.7c0 5.3 3.2 6.5 6.2 6.8A3.4 3.4 0 0 0 7.6 18v4"/></svg>
+                            从 GitHub 导入
+                        </button>
+                    </div>
+                </div>
+                <div class="skill-panel">
+                    <div class="skill-panel-toolbar">
+                        <label class="skill-search" for="skillSearch">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                            <input type="text" id="skillSearch" placeholder="搜索技能名称、标识或描述..." oninput="onSkillSearch()">
+                        </label>
+                        <span class="skill-count" id="skillCount">0 项</span>
+                    </div>
+                    <div class="skill-view-body" id="skillViewBody"></div>
+                </div>
             </div>
-            <div class="library-content" id="skillViewBody"></div>
         </div>
 
         <!-- GitHub 导入弹窗 -->
@@ -3984,7 +4332,6 @@
         <div class="welcome-container" id="welcomeContainer">
             <div class="welcome-logo"></div>
             <div class="welcome-title">有什么可以帮忙的？</div>
-            <div class="welcome-subtitle">描述你想要生成的视频内容，Kino 会自动完成剧本、分镜、素材生成与视频合成。</div>
             <div class="welcome-input-wrapper">
                 <!-- Skill 弹出层（欢迎模式） -->
                 <div class="skill-popup" id="welcomeSkillPopup">
@@ -4007,33 +4354,17 @@
                         onkeydown="handleWelcomeKeyDown(event)"
                     ></textarea>
                     <div class="input-toolbar">
-                        <button class="skill-add-btn" id="welcomeSkillAddBtn" onclick="toggleSkillPopup()" title="添加技能"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg></button>
+                        <div class="composer-menu-anchor">
+                            <button class="skill-add-btn" id="welcomeSkillAddBtn" onclick="toggleComposerAddMenu(event)" title="添加附件或技能" aria-label="添加附件或技能" aria-haspopup="menu" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+                            <div class="composer-add-menu" id="welcomeComposerAddMenu" role="menu">
+                                <button class="composer-add-menu-item" role="menuitem" onclick="handleAttachmentClick()"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg>上传附件</button>
+                                <button class="composer-add-menu-item" role="menuitem" onclick="openSkillPopupFromMenu()"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg>添加 Skill</button>
+                            </div>
+                        </div>
                         <button class="send-btn" id="welcomeSendBtn" onclick="sendWelcomeMessage()" title="发送">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.03 15.76a3 3 0 00-1.8-1.8l-5.71-2.08a1 1 0 01.1-1.8l17-7a1 1 0 011.3 1.3l-7 17a1 1 0 01-1.86-.04z"/><path d="M20.7 3.3 9.34 14.66"/></svg>
                         </button>
                     </div>
-                </div>
-            </div>
-            <div class="welcome-suggestions">
-                <div class="suggestion-card" onclick="useSuggestion('帮我生成一段关于太空探索的短视频，包含火箭发射和星际旅行')">
-                    <div class="suggestion-icon">🚀</div>
-                    <div class="suggestion-title">太空探索短片</div>
-                    <div class="suggestion-desc">火箭发射、星际旅行与着陆场景</div>
-                </div>
-                <div class="suggestion-card" onclick="useSuggestion('制作一个30秒的智能手表产品宣传视频')">
-                    <div class="suggestion-icon">⌚</div>
-                    <div class="suggestion-title">产品宣传视频</div>
-                    <div class="suggestion-desc">智能手表产品展示与功能介绍</div>
-                </div>
-                <div class="suggestion-card" onclick="useSuggestion('生成一段关于城市夜景的短视频，霓虹灯与车流')">
-                    <div class="suggestion-icon">🌆</div>
-                    <div class="suggestion-title">城市夜景</div>
-                    <div class="suggestion-desc">霓虹灯光与车流穿梭的都市夜景</div>
-                </div>
-                <div class="suggestion-card" onclick="useSuggestion('制作一段自然风光视频，展示山川、森林和湖泊')">
-                    <div class="suggestion-icon">🏔️</div>
-                    <div class="suggestion-title">自然风光</div>
-                    <div class="suggestion-desc">山川、森林与湖泊的自然之美</div>
                 </div>
             </div>
         </div>
@@ -4090,7 +4421,13 @@
                         onkeydown="handleKeyDown(event)"
                     ></textarea>
                     <div class="input-toolbar">
-                        <button class="skill-add-btn" id="skillAddBtn" onclick="toggleSkillPopup()" title="添加技能"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg></button>
+                        <div class="composer-menu-anchor">
+                            <button class="skill-add-btn" id="skillAddBtn" onclick="toggleComposerAddMenu(event)" title="添加附件或技能" aria-label="添加附件或技能" aria-haspopup="menu" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+                            <div class="composer-add-menu" id="composerAddMenu" role="menu">
+                                <button class="composer-add-menu-item" role="menuitem" onclick="handleAttachmentClick()"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg>上传附件</button>
+                                <button class="composer-add-menu-item" role="menuitem" onclick="openSkillPopupFromMenu()"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg>添加 Skill</button>
+                            </div>
+                        </div>
                         <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="发送">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.03 15.76a3 3 0 00-1.8-1.8l-5.71-2.08a1 1 0 01.1-1.8l17-7a1 1 0 011.3 1.3l-7 17a1 1 0 01-1.86-.04z"/><path d="M20.7 3.3 9.34 14.66"/></svg>
                         </button>
@@ -4270,8 +4607,7 @@
             function applySidebarWidth(width) {
                 const sidebar = document.getElementById('sidebarEl');
                 if (!sidebar) return;
-                sidebar.style.width = width + 'px';
-                sidebar.style.minWidth = width + 'px';
+                sidebar.style.setProperty('--sidebar-width', width + 'px');
             }
 
             // 启动时恢复上次保存的宽度
@@ -4471,6 +4807,18 @@
 
             ws.onclose = () => {
                 if (sessionId === currentSessionId) {
+                    const el = document.getElementById('streaming-assistant');
+                    if (el || isResponding) {
+                        const contentEl = el ? el.querySelector('.message-content') : null;
+                        const partial = streamingContent ? renderMarkdown(streamingContent) : '';
+                        const notice = '<p style="color:var(--error);margin:4px 0 0;">⚠ 连接已断开，模型响应未完成，请重试。</p>';
+                        if (contentEl) {
+                            el.removeAttribute('id');
+                            contentEl.innerHTML = partial + notice;
+                        } else {
+                            appendMessage('assistant', '⚠ 连接已断开，模型响应未完成，请重试。', true);
+                        }
+                    }
                     isResponding = false;
                     streamingContent = '';
                     updateSendButton();
@@ -4541,12 +4889,16 @@
                 const contentEl = el.querySelector('.message-content');
                 if (streamingContent) {
                     contentEl.innerHTML = renderMarkdown(streamingContent);
+                } else {
+                    contentEl.classList.add('empty-response');
+                    contentEl.textContent = '已停止生成，模型未返回内容。';
                 }
             }
             streamingContent = '';
             pendingTokens = ''; // 清空未渲染的 token 缓冲
             isResponding = false;
             messageQueue = []; // 清空队列
+            updateTaskStatus(null);
             updateSendButton();
             showToast('已停止生成', 'info');
         }
@@ -4577,7 +4929,7 @@
             // 创建 assistant 消息占位（用于流式显示）
             const assistantEl = appendMessage('assistant', '');
             assistantEl.id = 'streaming-assistant';
-            assistantEl.querySelector('.message-content').innerHTML = '<span class="typing-cursor"></span>';
+            assistantEl.querySelector('.message-content').innerHTML = '<span class="assistant-waiting">模型正在思考</span>';
 
             chatWs.send(JSON.stringify({ content: message }));
         }
@@ -4603,6 +4955,37 @@
             }
         }
 
+        // ===== 顶部任务状态 =====
+        function updateTaskStatus(task) {
+            const bar = document.getElementById('taskStatusBar');
+            const text = document.getElementById('taskStatusText');
+            if (!bar || !text) return;
+            if (!task) {
+                bar.hidden = true;
+                bar.className = 'task-status-bar';
+                return;
+            }
+            const labels = {
+                pending: '任务已创建',
+                running: '正在思考',
+                generating: '素材生成中',
+                composing: '视频合成中',
+                completed: '任务已完成',
+                failed: '任务失败',
+            };
+            const status = task.status || 'running';
+            text.textContent = labels[status] || '处理中';
+            bar.className = `task-status-bar ${status === 'completed' ? 'done' : status === 'failed' ? 'failed' : 'active'}`;
+            bar.hidden = false;
+            if (status === 'completed' || status === 'failed') {
+                clearTimeout(updateTaskStatus._hideTimer);
+                updateTaskStatus._hideTimer = setTimeout(() => {
+                    bar.hidden = true;
+                    bar.className = 'task-status-bar';
+                }, 2200);
+            }
+        }
+
         // ===== 流式渲染批处理：token 先入缓冲，每帧最多渲染一次（避免全量重绘造成更新不及时） =====
         let pendingTokens = '';
         let tokenFlushScheduled = false;
@@ -4613,7 +4996,7 @@
                 // 断线恢复/重放时占位元素可能不存在，自动创建
                 el = appendMessage('assistant', '');
                 el.id = 'streaming-assistant';
-                el.querySelector('.message-content').innerHTML = '<span class="typing-cursor"></span>';
+                el.querySelector('.message-content').innerHTML = '<span class="assistant-waiting">模型正在思考</span>';
             }
             return el;
         }
@@ -4639,43 +5022,6 @@
             }
         }
 
-        // ===== 任务状态栏 =====
-        const TASK_STATUS_LABELS = {
-            pending: '等待执行', running: '执行中', generating: '生成中',
-            composing: '合成中', completed: '已完成', failed: '失败',
-        };
-        let sessionTasks = {}; // 每个会话的最新任务
-        let taskBarTimer = null;
-
-        function updateTaskStatusBar(task) {
-            if (!task) return;
-            if (currentSessionId) sessionTasks[currentSessionId] = task;
-            renderTaskStatusBar(task);
-        }
-
-        function renderTaskStatusBar(task) {
-            const bar = document.getElementById('taskStatusBar');
-            if (!bar) return;
-            clearTimeout(taskBarTimer);
-            if (!task) {
-                bar.className = 'task-status-bar';
-                return;
-            }
-            const label = TASK_STATUS_LABELS[task.status] || task.status;
-            const active = task.status !== 'completed' && task.status !== 'failed';
-            const stateClass = active ? 'active' : (task.status === 'failed' ? 'failed' : 'done');
-            bar.className = `task-status-bar visible ${stateClass}`;
-            document.getElementById('taskStatusText').textContent =
-                `任务${label}${task.error ? '：' + task.error : ''}`;
-            document.getElementById('taskStatusId').textContent = task.id || '';
-            // 终态任务 8 秒后自动隐藏
-            if (!active) {
-                taskBarTimer = setTimeout(() => {
-                    bar.classList.remove('visible');
-                }, 8000);
-            }
-        }
-
         // ===== 处理 WebSocket 消息 =====
         function handleChatMessage(data) {
             switch (data.type) {
@@ -4690,11 +5036,9 @@
                     }
                     break;
 
-                case 'task_status': {
-                    // 任务状态变更（独立于聊天回合，可断线恢复）
-                    if (data.task) updateTaskStatusBar(data.task);
+                case 'task_status':
+                    updateTaskStatus(data.task);
                     break;
-                }
 
                 case 'replay': {
                     // 断线恢复：重建进行中的回复（流式文本 + 工具卡片 + 媒体 + 任务状态）
@@ -4702,8 +5046,9 @@
                     pendingTokens = '';
                     const el = ensureStreamingElement();
                     const contentEl = el.querySelector('.message-content');
-                    contentEl.innerHTML = (streamingContent ? renderMarkdown(streamingContent) : '')
-                        + '<span class="typing-cursor"></span>';
+                    contentEl.innerHTML = streamingContent
+                        ? renderMarkdown(streamingContent) + '<span class="typing-cursor"></span>'
+                        : '<span class="assistant-waiting">模型正在思考</span>';
                     (data.tool_events || []).forEach(te => {
                         appendToolCard(el, te.name, te.arguments);
                         if (te.success !== null && te.success !== undefined) {
@@ -4717,7 +5062,7 @@
                     if (data.media_items && data.media_items.length) {
                         appendMediaContent(el, data.media_items);
                     }
-                    if (data.task) updateTaskStatusBar(data.task);
+                    updateTaskStatus(data.task);
                     isResponding = true;
                     if (currentSessionId) sessionResponding[currentSessionId] = true;
                     updateSendButton();
@@ -4786,7 +5131,12 @@
                         el.removeAttribute('id');
                         const contentEl = el.querySelector('.message-content');
                         const finalContent = data.content || streamingContent;
-                        contentEl.innerHTML = renderMarkdown(finalContent);
+                        const hasToolOutput = contentEl.querySelector('.tool-card, img, video, audio');
+                        contentEl.innerHTML = finalContent ? renderMarkdown(finalContent) : '';
+                        if (!finalContent && !hasToolOutput) {
+                            contentEl.classList.add('empty-response');
+                            contentEl.textContent = '模型未返回内容，请重试或检查模型配置。';
+                        }
                     }
                     streamingContent = '';
                     isResponding = false;
@@ -4815,6 +5165,7 @@
                     streamingContent = '';
                     isResponding = false;
                     if (currentSessionId) sessionResponding[currentSessionId] = false;
+                    updateTaskStatus(null);
                     updateSendButton();
                     hideSkillStatus(); // 隐藏 Skill 状态栏
                     processQueue();
@@ -5187,9 +5538,12 @@
         }
 
         // ===== 视图切换 =====
-        let currentView = 'chat'; // 'chat' 或 'materials'
+        let currentView = 'chat'; // 'chat'、'materials'、'skill' 或 'library'
 
         function switchView(view) {
+            if (isSkillView) hideSkillView();
+            if (isLibraryView) hideLibraryView();
+
             currentView = view;
             document.querySelectorAll('.view-tab').forEach(tab => {
                 tab.classList.toggle('active', tab.dataset.view === view);
@@ -5471,14 +5825,6 @@
                     connectChatWebSocket(sessionId);
                     // 恢复该会话的响应状态
                     isResponding = sessionResponding[sessionId] || false;
-                    // 恢复任务状态栏（先显示缓存，再从服务端拉取最新）
-                    renderTaskStatusBar(sessionTasks[sessionId] || null);
-                    fetch(`/api/tasks?session_id=${sessionId}`).then(r => r.json()).then(d => {
-                        if (sessionId !== currentSessionId) return;
-                        const t = (d.tasks || [])[0] || null;
-                        sessionTasks[sessionId] = t;
-                        renderTaskStatusBar(t);
-                    }).catch(() => {});
                     switchView('chat');
                     refreshChatList();
                 }
@@ -5907,10 +6253,13 @@
             const catData = (settingsData.categories || {})[category] || {};
             const active = (catData.configs || []).find(c => c.id === catData.active_id);
             (settingsData.channels || []).forEach(ch => {
-                // 供应商能力过滤：视频专用供应商不出现在文本模型里，但当前选中的渠道始终保留
-                const keep = channelFitsCategory(ch, category) || (active && active.channel_id === ch.id);
-                if (!keep) return;
                 (ch.models || []).forEach(m => {
+                    // 分类以具体模型为准；旧数据没有分类时才按供应商能力兜底。
+                    const fitsModel = Array.isArray(m.categories) && m.categories.length
+                        ? m.categories.includes(category)
+                        : channelFitsCategory(ch, category);
+                    const keep = fitsModel || (active && active.channel_id === ch.id && active.model === m.model);
+                    if (!keep) return;
                     options.push({
                         value: `ch|${ch.id}|${encodeURIComponent(m.model)}`,
                         label: m.model,
@@ -6483,6 +6832,7 @@
         function showLibraryView() {
             if (isSkillView) hideSkillView();
             isLibraryView = true;
+            currentView = 'library';
             currentLibrarySession = null;  // 进入视频库时回到文件夹列表页
             document.getElementById('libraryViewBtn').classList.add('active');
             document.getElementById('welcomeContainer').style.display = 'none';
@@ -6495,6 +6845,7 @@
             document.getElementById('mainArea').classList.remove('welcome-mode');
             loadLibraryView(true);
             enhanceSelects(document.getElementById('libraryView'));
+            refreshChatList();
         }
 
         function hideLibraryView() {
@@ -6547,6 +6898,7 @@
         function showSkillView() {
             if (isLibraryView) hideLibraryView();
             isSkillView = true;
+            currentView = 'skill';
             document.getElementById('skillViewBtn').classList.add('active');
             document.getElementById('welcomeContainer').style.display = 'none';
             document.getElementById('messagesContainer').style.display = 'none';
@@ -6557,6 +6909,7 @@
             document.getElementById('mainTitle').textContent = '技能';
             document.getElementById('mainArea').classList.remove('welcome-mode');
             loadSkills();
+            refreshChatList();
         }
 
         function hideSkillView() {
@@ -6580,7 +6933,7 @@
 
         async function loadSkills() {
             const body = document.getElementById('skillViewBody');
-            body.innerHTML = '<div class="library-empty"><div class="library-empty-icon">⏳</div><div class="library-empty-text">加载中...</div></div>';
+            body.innerHTML = '<div class="skill-empty"><div class="skill-empty-icon">⏳</div><div class="skill-empty-title">正在加载技能</div><div class="skill-empty-desc">请稍候...</div></div>';
             try {
                 const resp = await fetch('/api/skills');
                 const data = await resp.json();
@@ -6591,7 +6944,7 @@
                 // 同步更新输入区的已选技能显示
                 renderSelectedSkills();
             } catch (e) {
-                body.innerHTML = '<div class="library-empty"><div class="library-empty-icon">❌</div><div class="library-empty-text">加载失败</div></div>';
+                body.innerHTML = '<div class="skill-empty"><div class="skill-empty-icon">❌</div><div class="skill-empty-title">技能加载失败</div><div class="skill-empty-desc">请稍后重试</div></div>';
             }
         }
 
@@ -6602,8 +6955,14 @@
                 (s.title || '').toLowerCase().includes(q) ||
                 (s.name || '').toLowerCase().includes(q) ||
                 (s.description || '').toLowerCase().includes(q));
+            document.getElementById('skillCount').textContent = q ? `${skills.length} / ${allSkills.length} 项` : `${allSkills.length} 项`;
             if (!skills.length) {
-                body.innerHTML = '<div class="library-empty"><div class="library-empty-icon">🧩</div><div class="library-empty-text">暂无技能</div><div style="font-size:13px; margin-top:4px;">点击「导入压缩包」或「从 GitHub 导入」添加技能</div></div>';
+                const hasSkills = allSkills.length > 0;
+                body.innerHTML = `<div class="skill-empty">
+                    <div class="skill-empty-icon">${hasSkills ? '🔍' : '🧩'}</div>
+                    <div class="skill-empty-title">${hasSkills ? '没有匹配的技能' : '还没有技能'}</div>
+                    <div class="skill-empty-desc">${hasSkills ? '试试其他关键词，或导入新的技能。' : '点击「导入压缩包」或「从 GitHub 导入」添加第一个技能。'}</div>
+                </div>`;
                 return;
             }
             body.innerHTML = '<div class="skill-grid">' + skills.map(renderSkillCard).join('') + '</div>';
@@ -6611,33 +6970,41 @@
 
         function renderSkillCard(s) {
             const enabled = s.enabled !== false;
-            const sourceBadge = s.source === 'imported' ? '<span class="skill-builtin-badge" style="background:#007aff20;color:#007aff;">导入</span>' : 
+            const sourceBadge = s.source === 'imported' ? '<span class="skill-builtin-badge" style="background:#007aff20;color:#007aff;">导入</span>' :
                                (s.github_url ? '<span class="skill-builtin-badge" style="background:#28a74520;color:#28a745;">GitHub</span>' : '');
             const sourceIcon = s.github_url ? '🔗' : (s.source === 'imported' ? '📥' : '🧩');
+            const title = escapeHtml(s.title || s.name);
             return `
-                <div class="skill-card ${enabled ? '' : 'disabled'}" draggable="true" 
-                     ondragstart="onSkillDragStart(event, '${s.id}')" 
-                     ondragend="onSkillDragEnd(event)"
-                     title="拖拽到对话区可快速启用该技能">
-                    <div class="skill-card-header">
-                        <span class="skill-card-icon">${sourceIcon}</span>
-                        <span class="skill-card-title" title="${escapeHtml(s.title || s.name)}">${escapeHtml(s.title || s.name)}</span>
-                        ${sourceBadge}
+                <article class="skill-card ${enabled ? '' : 'disabled'}" draggable="true"
+                         ondragstart="onSkillDragStart(event, '${s.id}')"
+                         ondragend="onSkillDragEnd(event)"
+                         title="拖拽到对话区可快速启用该技能">
+                    <div class="skill-card-top">
+                        <div class="skill-card-icon">${sourceIcon}</div>
+                        <div class="skill-card-heading">
+                            <div class="skill-card-title-row">
+                                <h3 class="skill-card-title" title="${title}">${title}</h3>
+                                ${sourceBadge}
+                            </div>
+                            <div class="skill-card-name">skill_${escapeHtml(s.name)}</div>
+                        </div>
                         <label class="skill-toggle" title="${enabled ? '点击禁用' : '点击启用'}">
-                            <input type="checkbox" ${enabled ? 'checked' : ''} onchange="toggleSkill('${s.id}', this.checked)">
+                            <input type="checkbox" ${enabled ? 'checked' : ''} onchange="toggleSkill('${s.id}', this.checked)" aria-label="${enabled ? '禁用' : '启用'} ${title}">
                             <span class="skill-toggle-slider"></span>
                         </label>
                     </div>
-                    <div class="skill-card-name">skill_${escapeHtml(s.name)}</div>
-                    <div class="skill-card-desc">${escapeHtml(s.description || '暂无描述')}</div>
-                    <div class="skill-card-meta">
-                        <span>输入参数 ${(s.inputs || []).length}</span>
-                        <span>输出参数 ${(s.outputs || []).length}</span>
+                    <p class="skill-card-desc">${escapeHtml(s.description || '暂无描述')}</p>
+                    <div class="skill-card-footer">
+                        <div class="skill-card-meta">
+                            <span class="skill-meta-pill">输入参数<strong>${(s.inputs || []).length}</strong></span>
+                            <span class="skill-meta-pill">输出参数<strong>${(s.outputs || []).length}</strong></span>
+                        </div>
+                        <button class="skill-delete-btn" onclick="deleteSkill('${s.id}')" title="删除技能">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5"/><path d="M14 11v5"/></svg>
+                            删除
+                        </button>
                     </div>
-                    <div class="skill-card-actions">
-                        <button class="danger" onclick="deleteSkill('${s.id}')">删除</button>
-                    </div>
-                </div>
+                </article>
             `;
         }
 
@@ -6752,6 +7119,39 @@
                 await toggleSkill(skillId, true);
             }
             showToast(`技能「${skill.title || skill.name}」已激活到当前会话`, 'success');
+        }
+
+        // ===== 输入框加号菜单 =====
+        function closeComposerAddMenus() {
+            document.querySelectorAll('.composer-add-menu.visible').forEach(menu => menu.classList.remove('visible'));
+            document.querySelectorAll('.skill-add-btn[aria-expanded="true"]').forEach(btn => btn.setAttribute('aria-expanded', 'false'));
+        }
+
+        function toggleComposerAddMenu(event) {
+            event.stopPropagation();
+            const menu = event.currentTarget.parentElement.querySelector('.composer-add-menu');
+            const willOpen = !menu.classList.contains('visible');
+            closeComposerAddMenus();
+            closeSkillPopup();
+            menu.classList.toggle('visible', willOpen);
+            event.currentTarget.setAttribute('aria-expanded', String(willOpen));
+        }
+
+        function handleAttachmentClick() {
+            closeComposerAddMenus();
+            if (!currentSessionId) {
+                showToast('请先创建或选择一个项目', 'error');
+                return;
+            }
+            document.getElementById('materialFileInput').click();
+        }
+
+        function openSkillPopupFromMenu() {
+            closeComposerAddMenus();
+            const isWelcome = document.getElementById('mainArea').classList.contains('welcome-mode');
+            const popup = document.getElementById(isWelcome ? 'welcomeSkillPopup' : 'skillPopup');
+            renderSkillPopup();
+            popup.classList.add('visible');
         }
 
         // ===== Skill 弹出层与选择 =====
@@ -6879,6 +7279,9 @@
 
         // 点击外部关闭弹出层（mousedown 比 click 更可靠，不会被其他 handler 拦截）
         function handleSkillPopupOutside(e) {
+            if (!e.target.closest('.composer-menu-anchor')) {
+                closeComposerAddMenus();
+            }
             const popup1 = document.getElementById('skillPopup');
             const popup2 = document.getElementById('welcomeSkillPopup');
             const addBtn1 = document.getElementById('skillAddBtn');
@@ -6896,6 +7299,12 @@
             }
         }
         document.addEventListener('mousedown', handleSkillPopupOutside);
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeComposerAddMenus();
+                closeSkillPopup();
+            }
+        });
 
         async function importSkillPackage(input) {
             const file = input.files[0];

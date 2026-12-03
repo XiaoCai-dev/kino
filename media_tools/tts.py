@@ -13,6 +13,7 @@ from typing import Any, Dict, Optional
 import httpx
 
 from core.tools.base import ToolBase, ToolResult
+from core.workspace import SessionWorkspace
 
 DEFAULT_VOICE = "zh-CN-XiaoxiaoNeural"
 
@@ -37,20 +38,29 @@ class TTSTool(ToolBase):
         "required": ["text", "output_path"],
     }
 
-    def __init__(self, config: Optional[Dict[str, Any]] = None, session_id: str = "") -> None:
+    def __init__(
+        self,
+        config: Optional[Dict[str, Any]] = None,
+        session_id: str = "",
+        workspace: SessionWorkspace | None = None,
+    ) -> None:
         self.config = config or {}
         self.provider = self.config.get("provider", "edge_tts")
         self.default_voice = self.config.get("default_voice", DEFAULT_VOICE)
         self._session_id = session_id
         self._task_id = ""
         self._base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        self.workspace = workspace
 
     def set_task_id(self, task_id: str) -> None:
         """设置当前任务 ID，输出文件落到 output/<session>/<task>/audio/。"""
         self._task_id = task_id or ""
 
     def _redirect_path(self, output_path: str) -> str:
-        """将输出路径重定向到 output/<session_id>/[<task_id>/]audio/。"""
+        """将输出路径重定向到当前会话的 output/<session_id>/[<task_id>/]audio/。"""
+        if self.workspace is not None:
+            filename = self.workspace.safe_filename(output_path)
+            return str(self.workspace.task_path(self._task_id, "audio", filename))
         if not self._session_id:
             return output_path
         filename = os.path.basename(output_path)

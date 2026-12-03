@@ -29,7 +29,8 @@ from core.task_manager import (
     STATUS_FAILED,
 )
 from media_tools import build_registry_for_session, ListMaterialsTool
-from core.skill_manager import get_skill_manager, BUILTIN_SKILLS
+from core.skill_manager import BUILTIN_SKILLS
+from core.workspace import SessionWorkspace
 
 # 触发「生成中」状态的工具
 _MEDIA_GEN_TOOLS = {"generate_image", "generate_video", "text_to_speech", "download_file", "extract_last_frame"}
@@ -48,6 +49,7 @@ class ChatSession:
     def __init__(self, session_id: str, title: str = "新对话", manager: "ChatManager" = None) -> None:
         self.id = session_id
         self.title = title
+        self.workspace = SessionWorkspace(session_id)
         self.messages: List[Dict[str, Any]] = []
         self.registry = None
         self.llm: Optional[LLM] = None
@@ -70,7 +72,7 @@ class ChatSession:
         self._init_llm()
 
         # 使用会话级工具注册中心（包含 list_materials 工具）
-        self.registry = build_registry_for_session(self.id)
+        self.registry = build_registry_for_session(self.id, workspace=self.workspace)
         # 获取素材工具实例（用于读取素材摘要）
         self.materials_tool = self.registry.get("list_materials")
 
@@ -165,7 +167,7 @@ class ChatSession:
             self._init_llm()
         except Exception as e:
             logger.error(f"会话 {self.id} LLM 重建失败: {e}")
-        self.registry = build_registry_for_session(self.id)
+        self.registry = build_registry_for_session(self.id, workspace=self.workspace)
         self.materials_tool = self.registry.get("list_materials")
         self._apply_task_id_to_tools()
 

@@ -370,7 +370,6 @@ class LibraryManager:
 
             elif msg.get("role") == "tool":
                 # 工具结果
-                tool_call_id = msg.get("tool_call_id", "")
                 content_str = msg.get("content", "")
                 try:
                     result_data = json.loads(content_str) if isinstance(content_str, str) else content_str
@@ -399,10 +398,6 @@ class LibraryManager:
                         break
 
         return chain
-
-    def all_items(self) -> List[Dict[str, Any]]:
-        """返回所有条目（按时间倒序）。"""
-        return self.list_items()
 
 
 # 全局单例

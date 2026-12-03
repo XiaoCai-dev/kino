@@ -152,7 +152,7 @@ BUILTIN_SKILLS: List[Dict[str, Any]] = [
         "outputs": [
             {"name": "plan", "description": "剪辑方案 + 可执行参数"},
         ],
-        "tools": ["ffmpeg_compose", "bash", "download_file"],
+        "tools": ["ffmpeg_compose", "download_file"],
         "prompt": """你是视频剪辑师。根据剪辑目标和素材列表，给出可直接执行的剪辑方案。
 
 剪辑目标：{editing_goal}
@@ -163,7 +163,7 @@ BUILTIN_SKILLS: List[Dict[str, Any]] = [
 1. 先简要列出剪辑决策（片段顺序、单段时长、转场方式、音频叠加、字幕策略）。
 2. 再给出可直接调用 ffmpeg_compose 工具的参数 JSON：
 {"clips": ["片段路径或URL"], "audio": "音频路径或空字符串", "output": "output.mp4"}
-3. 如需更复杂的操作（裁剪/变速/字幕烧录），给出具体 ffmpeg 命令（可由 bash 工具执行）。
+3. 如需更复杂的操作（裁剪/变速/字幕烧录），优先使用 ffmpeg_compose 支持的参数；不要假设存在 bash 工具。
 4. 素材路径必须来自给定素材列表，不要编造。""",
     },
 ]
@@ -331,9 +331,6 @@ class SkillManager:
             skills = [s for s in skills if s.get("enabled")]
         skills.sort(key=lambda s: (not s.get("builtin", False), s.get("created_at", "")))
         return skills
-
-    def get_skill(self, skill_id: str) -> Optional[Dict[str, Any]]:
-        return self._skills.get(skill_id)
 
     def build_skill_tools(self) -> List[SkillTool]:
         """为所有启用的非内置 Skill 构建动态工具（供注册中心注册）。

@@ -3,12 +3,13 @@ from __future__ import annotations
 
 import os
 import shutil
-from typing import Optional
-from urllib.parse import urlparse
+from pathlib import Path
+from urllib.parse import urljoin, urlparse
 
 import httpx
 
 from core.tools.base import ToolBase, ToolResult, with_retry
+from core.workspace import SessionWorkspace
 from logger import logger
 
 
@@ -28,19 +29,22 @@ class DownloadTool(ToolBase):
         "required": ["url", "output_path"],
     }
 
-    def __init__(self, session_id: str = "") -> None:
+    def __init__(
+        self,
+        session_id: str = "",
+        workspace: SessionWorkspace | None = None,
+    ) -> None:
         self._session_id = session_id
         self._task_id = ""
         self._base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        self.workspace = workspace
 
     def set_task_id(self, task_id: str) -> None:
         """设置当前任务 ID，输出文件落到 output/<session>/<task>/<type>/。"""
         self._task_id = task_id or ""
 
     def _redirect_path(self, output_path: str) -> str:
-        """将输出路径重定向到 output/<session_id>/[<task_id>/]<type>/。"""
-        if not self._session_id:
-            return output_path
+        """将输出路径重定向到当前会话的 output/<session_id>/[<task_id>/]<type>/。"""
         filename = os.path.basename(output_path)
         # 根据扩展名判断子目录
         ext = os.path.splitext(filename)[1].lower()
@@ -52,6 +56,11 @@ class DownloadTool(ToolBase):
             subdir = "audio"
         else:
             subdir = "other"
+        if self.workspace is not None:
+            safe_name = self.workspace.safe_filename(filename)
+            return str(self.workspace.task_path(self._task_id, subdir, safe_name))
+        if not self._session_id:
+            return output_path
         parts = [self._base_dir, "output", self._session_id]
         if self._task_id:
             parts.append(self._task_id)
@@ -67,8 +76,14 @@ class DownloadTool(ToolBase):
         parsed = urlparse(url)
         host = parsed.hostname or ""
 
+        if self.workspace is not None:
+            local_file = self.workspace.validate_media_url(url)
+            if local_file is None:
+                return False
+            return self._copy_workspace_file(local_file, url, output_path)
+
         # 只处理 localhost / 127.0.0.1 的请求
-        if host not in ("localhost", "127.0.0.1", "0.0.0.0"):
+        if host not in ("localhost", "127.0.0.1", "0.0.0.0", "::1"):
             return False
 
         path = parsed.path
@@ -76,8 +91,6 @@ class DownloadTool(ToolBase):
             return False
 
         # 将 URL 路径映射到本地文件系统
-        # /uploads/... -> <base_dir>/uploads/...
-        # /output/... -> <base_dir>/output/...
         if path.startswith("/uploads/") or path.startswith("/output/"):
             local_file = os.path.join(self._base_dir, path.lstrip("/"))
             if os.path.exists(local_file) and os.path.isfile(local_file):
@@ -88,15 +101,48 @@ class DownloadTool(ToolBase):
 
         return False
 
+    def _copy_workspace_file(self, local_file: Path, url: str, output_path: str) -> bool:
+        if not local_file.is_file():
+            return False
+        os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
+        shutil.copy2(local_file, output_path)
+        logger.info(f"本地文件直接复制（绕过代理）: {url} -> {output_path}")
+        return True
+
     @with_retry(max_retries=3, base_delay=1.0, exceptions=(httpx.HTTPError, httpx.RequestError))
     async def _download(self, url: str, output_path: str) -> None:
         os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
-        # localhost URL 已由 _try_local_copy 直接复制处理，此处仅处理外部 URL，使用系统代理
-        async with httpx.AsyncClient(timeout=300, follow_redirects=True) as client:
-            resp = await client.get(url)
-            resp.raise_for_status()
-            with open(output_path, "wb") as f:
-                f.write(resp.content)
+        if self.workspace is None:
+            async with httpx.AsyncClient(timeout=300, follow_redirects=True) as client:
+                resp = await client.get(url)
+                resp.raise_for_status()
+                data = resp.content
+        else:
+            # 手动跟随重定向，每一跳都重新校验，防止外部 URL 跳回本地/其他会话。
+            data = None
+            current = url
+            async with httpx.AsyncClient(timeout=300, follow_redirects=False) as client:
+                for _ in range(6):
+                    local_file = self.workspace.validate_media_url(current)
+                    if local_file is not None:
+                        data = local_file.read_bytes()
+                        break
+                    resp = await client.get(current)
+                    if resp.status_code in (301, 302, 303, 307, 308):
+                        location = resp.headers.get("location")
+                        if not location:
+                            resp.raise_for_status()
+                            data = resp.content
+                            break
+                        current = urljoin(current, location)
+                        continue
+                    resp.raise_for_status()
+                    data = resp.content
+                    break
+            if data is None:
+                raise RuntimeError("下载重定向次数过多")
+        with open(output_path, "wb") as f:
+            f.write(data)
 
     async def execute(self, url: str, output_path: str) -> ToolResult:
         try:

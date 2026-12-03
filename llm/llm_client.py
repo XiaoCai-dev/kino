@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import Dict, List, Any, Optional
+from typing import List, Any
 import json
 import httpx
 from openai import OpenAI
@@ -108,32 +108,6 @@ class LLM(LLM_BASE):
 
         return tools_result
     
-    def _Messages_convert(self, messages):
-
-        messages_result = []
-
-        for msg in messages:
-
-            if msg['role'] == 'system':
-                messages_result.append(
-                    {'role':'system','content':msg['content']}
-                )
-                continue
-
-            if msg['role'] == 'user':
-                messages_result.append(
-                    {'role':'user','content':msg['content']}
-                )
-
-            elif msg['role'] == 'assistant':
-                
-                if msg.content:
-                    messages_result.append(
-                        {'role':'assistant','content':msg['content']}
-                    )
-                
-        return messages_result
-        
     def to_openai_schema(self) -> dict[str,Any]:
 
         return {
@@ -143,13 +117,6 @@ class LLM(LLM_BASE):
                 'description':self.description,
                 'parameters':self.parameters
             }
-        }
-    
-    def to_anthropic_schema(self) -> dict[str,Any]:
-        return {
-            'name':self.name,
-            'description':self.description,
-            'parameters':self.parameters
         }
     
     def chat(self, messages: list[dict[str, Any]], tools=None, on_token=None) -> Any:

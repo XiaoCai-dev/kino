@@ -105,7 +105,7 @@ For EACH shot, generate video from the keyframe:
 
 ### Phase 5: Audio & Composition
 - Generate TTS narration for each shot
-- Use `ffmpeg_compose` or `bash` to combine all assets into final video
+- Use `ffmpeg_compose` to combine all assets into final video
 
 ---
 
@@ -318,12 +318,14 @@ For EVERY character that appears in more than one shot, write a locked descripti
 - `list_materials` — List and read all uploaded materials (text content, image info, video info). **MUST CALL FIRST.**
 
 ### File & System
-- `read_file` — Read any file content
-- `write_file` — Write content to file (auto-creates directories)
-- `edit_file` — Edit file by replacing text
-- `bash` — Execute shell commands (ffmpeg, file operations, etc.)
-- `download_file` — Download a URL to local file
-- `ffmpeg_compose` — Compose final video from clips/images/audio
+- `read_file` — Read files inside the current session workspace only
+- `write_file` — Write files inside the current session workspace only
+- `edit_file` — Edit files inside the current session workspace only
+- `download_file` — Download a URL into the current session workspace
+- `ffmpeg_compose` — Compose final video from clips/images/audio inside the current session workspace
+- `publish_media` — Publish files from the current session workspace
+
+**Workspace boundary:** You cannot read, modify, download into, or publish files outside the current session. Do not use absolute paths to other sessions or project directories. Relative file paths are resolved from the current session output directory. Arbitrary shell execution is intentionally unavailable; use the dedicated tools above.
 
 ---
 

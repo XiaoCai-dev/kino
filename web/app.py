@@ -17,7 +17,7 @@ import os
 import shutil
 import uuid
 from contextlib import asynccontextmanager
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from fastapi import (
     FastAPI,
@@ -30,12 +30,12 @@ from fastapi import (
     BackgroundTasks,
     Request,
 )
-from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
+from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 
 from logger import logger
-from pipeline.orchestrator import VideoOrchestrator, VideoProject
+from pipeline.orchestrator import VideoOrchestrator
 from media_tools import build_default_registry, build_registry_without_agnes
 from core.config_manager import get_manager
 from core.library_manager import get_library_manager
@@ -266,7 +266,7 @@ async def delete_project(project_id: str):
     if project_id not in _projects:
         raise HTTPException(status_code=404, detail="项目不存在")
 
-    info = _projects.pop(project_id)
+    _projects.pop(project_id)
 
     # 清理文件
     output_path = OUTPUT_DIR / project_id
@@ -889,7 +889,10 @@ async def upload_session_material(session_id: str, file: UploadFile = File(...))
     materials_dir = session.get_materials_dir()
     save_dir = materials_dir / category
     save_dir.mkdir(parents=True, exist_ok=True)
-    save_path = save_dir / file.filename
+    try:
+        save_path = session.workspace.material_path(category, file.filename)
+    except PermissionError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
     content = await file.read()
     save_path.write_bytes(content)
@@ -904,7 +907,7 @@ async def upload_session_material(session_id: str, file: UploadFile = File(...))
 
     return {
         "success": True,
-        "filename": file.filename,
+        "filename": save_path.name,
         "category": category,
         "path": str(save_path),
         "url": f"/{save_path.relative_to(BASE_DIR).as_posix()}",
@@ -958,17 +961,18 @@ async def update_session_material(session_id: str, category: str, filename: str,
     if not session:
         raise HTTPException(status_code=404, detail="会话不存在")
 
+    try:
+        file_path = session.workspace.material_path(category, filename, must_exist=True)
+    except (PermissionError, FileNotFoundError) as e:
+        raise HTTPException(status_code=404, detail=str(e))
     materials_dir = session.get_materials_dir()
-    file_path = materials_dir / category / filename
-    if not file_path.exists():
-        raise HTTPException(status_code=404, detail="素材不存在")
 
     payload = payload or {}
     display_name = (payload.get("display_name") or "").strip()
     description = (payload.get("description") or "").strip()
 
     meta = _load_materials_meta(materials_dir)
-    key = f"{category}/{filename}"
+    key = f"{category}/{file_path.name}"
     if display_name or description:
         meta[key] = {"display_name": display_name, "description": description}
     elif key in meta:
@@ -992,18 +996,18 @@ async def delete_session_material(session_id: str, category: str, filename: str)
     if not session:
         raise HTTPException(status_code=404, detail="会话不存在")
 
+    try:
+        file_path = session.workspace.material_path(category, filename, must_exist=True)
+    except (PermissionError, FileNotFoundError) as e:
+        raise HTTPException(status_code=404, detail=str(e))
     materials_dir = session.get_materials_dir()
-    file_path = materials_dir / category / filename
-
-    if not file_path.exists():
-        raise HTTPException(status_code=404, detail="素材不存在")
 
     file_path.unlink()
     session.refresh_materials_prompt()
 
     # 同步清理元数据
     meta = _load_materials_meta(materials_dir)
-    key = f"{category}/{filename}"
+    key = f"{category}/{file_path.name}"
     if key in meta:
         del meta[key]
         _save_materials_meta(materials_dir, meta)
@@ -1019,12 +1023,10 @@ async def preview_session_material(session_id: str, category: str, filename: str
     if not session:
         raise HTTPException(status_code=404, detail="会话不存在")
 
-    materials_dir = session.get_materials_dir()
-    file_path = materials_dir / category / filename
-
-    if not file_path.exists():
-        raise HTTPException(status_code=404, detail="素材不存在")
-
+    try:
+        file_path = session.workspace.material_path(category, filename, must_exist=True)
+    except (PermissionError, FileNotFoundError) as e:
+        raise HTTPException(status_code=404, detail=str(e))
     # 根据扩展名设置 media_type
     ext = Path(filename).suffix.lower()
     media_types = {

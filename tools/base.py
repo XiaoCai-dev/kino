@@ -1,10 +1,3 @@
-from typing import List,Dict,Any
-
-class ToolStatus:
-    content:str
-    ToolStatus:bool
-
-
 class Base:
     def name(self) -> str:
         pass

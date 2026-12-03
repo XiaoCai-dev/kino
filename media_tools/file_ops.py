@@ -7,10 +7,18 @@ from __future__ import annotations
 
 import asyncio
 import os
-from typing import Any, Dict, Optional
 
 from core.tools.base import ToolBase, ToolResult
-from logger import logger
+from core.workspace import SessionWorkspace
+
+
+def _resolve_file_path(file_path: str, workspace: SessionWorkspace | None) -> str:
+    if workspace is not None:
+        return str(workspace.resolve(file_path))
+    if not os.path.isabs(file_path):
+        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        file_path = os.path.join(base_dir, file_path)
+    return file_path
 
 
 class ReadFileTool(ToolBase):
@@ -25,11 +33,14 @@ class ReadFileTool(ToolBase):
         "properties": {
             "file_path": {
                 "type": "string",
-                "description": "文件路径（相对路径基于项目根目录）",
+                "description": "文件路径（相对路径基于当前会话输出目录）",
             },
         },
         "required": ["file_path"],
     }
+
+    def __init__(self, workspace: SessionWorkspace | None = None) -> None:
+        self.workspace = workspace
 
     # 支持的文本编码列表（按优先级排序）
     _ENCODINGS = ["utf-8", "gbk", "gb2312", "gb18030", "big5", "latin-1"]
@@ -60,10 +71,7 @@ class ReadFileTool(ToolBase):
 
     async def execute(self, file_path: str) -> ToolResult:
         try:
-            # 支持相对路径
-            if not os.path.isabs(file_path):
-                base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-                file_path = os.path.join(base_dir, file_path)
+            file_path = _resolve_file_path(file_path, self.workspace)
 
             if not os.path.exists(file_path):
                 return ToolResult(success=False, error=f"文件不存在: {file_path}")
@@ -113,7 +121,7 @@ class ReadFileTool(ToolBase):
                         "warning": "文件编码无法准确识别，部分字符可能显示异常",
                     },
                 )
-            except Exception as e:
+            except Exception:
                 return ToolResult(
                     success=False,
                     error=f"文件编码读取失败（已尝试 {', '.join(self._ENCODINGS)}）: {last_error}",
@@ -135,7 +143,7 @@ class WriteFileTool(ToolBase):
         "properties": {
             "file_path": {
                 "type": "string",
-                "description": "文件路径（相对路径基于项目根目录）",
+                "description": "文件路径（相对路径基于当前会话输出目录）",
             },
             "content": {
                 "type": "string",
@@ -145,11 +153,12 @@ class WriteFileTool(ToolBase):
         "required": ["file_path", "content"],
     }
 
+    def __init__(self, workspace: SessionWorkspace | None = None) -> None:
+        self.workspace = workspace
+
     async def execute(self, file_path: str, content: str) -> ToolResult:
         try:
-            if not os.path.isabs(file_path):
-                base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-                file_path = os.path.join(base_dir, file_path)
+            file_path = _resolve_file_path(file_path, self.workspace)
 
             os.makedirs(os.path.dirname(os.path.abspath(file_path)), exist_ok=True)
 
@@ -175,7 +184,7 @@ class EditFileTool(ToolBase):
         "properties": {
             "file_path": {
                 "type": "string",
-                "description": "文件路径（相对路径基于项目根目录）",
+                "description": "文件路径（相对路径基于当前会话输出目录）",
             },
             "old_text": {
                 "type": "string",
@@ -189,11 +198,12 @@ class EditFileTool(ToolBase):
         "required": ["file_path", "old_text", "new_text"],
     }
 
+    def __init__(self, workspace: SessionWorkspace | None = None) -> None:
+        self.workspace = workspace
+
     async def execute(self, file_path: str, old_text: str, new_text: str) -> ToolResult:
         try:
-            if not os.path.isabs(file_path):
-                base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-                file_path = os.path.join(base_dir, file_path)
+            file_path = _resolve_file_path(file_path, self.workspace)
 
             if not os.path.exists(file_path):
                 return ToolResult(success=False, error=f"文件不存在: {file_path}")

@@ -11,5 +11,10 @@ __pycache__/
 output/
 uploads/
 .trae-cn/
+.workbuddy/
+web/frontend/node_modules/
+web/frontend/dist/
+*.tsbuildinfo
+tasks/
 *.log
 .DS_Store

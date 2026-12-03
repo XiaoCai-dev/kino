@@ -21,9 +21,11 @@ from core.provider_catalog import (
     CUSTOM_PROTOCOLS,
     PROTOCOL_LABELS,
     catalog_payload,
+    categories_of,
     label_of,
     protocol_of,
 )
+from core.model_categories import model_categories
 
 # 配置文件路径
 _CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
@@ -342,12 +344,26 @@ class ModelConfigManager:
             self._config["channels"] = chans = {}
         return chans
 
+    @staticmethod
+    def _channel_model_categories(channel: Dict[str, Any], entry: Dict[str, Any]) -> List[str]:
+        provider = channel.get("provider", "openai_compatible")
+        allowed = categories_of(provider)
+        # 百炼通过 Anthropic 网关接入，但兼容端点同时提供图片、视频、语音模型。
+        if "dashscope.aliyuncs.com" in (channel.get("base_url") or ""):
+            allowed = list(CATEGORIES)
+        return model_categories(entry.get("model", ""), allowed, entry.get("categories"))
+
     def get_settings(self) -> Dict[str, Any]:
         """设置页数据：渠道（含模型库）+ 四类模型的当前选择。"""
         cmap = self._channels()
         channels = []
         for ch in cmap.values():
             provider = ch.get("provider", "openai_compatible")
+            models = []
+            for entry in ch.get("models", []):
+                item = dict(entry)
+                item["categories"] = self._channel_model_categories(ch, entry)
+                models.append(item)
             channels.append({
                 "id": ch.get("id", ""),
                 "name": ch.get("name", ""),
@@ -360,7 +376,7 @@ class ModelConfigManager:
                 "base_url": ch.get("base_url", ""),
                 "api_key": _mask_key(ch.get("api_key", "")),
                 "has_key": bool(ch.get("api_key")),
-                "models": list(ch.get("models", [])),
+                "models": models,
                 "created_at": ch.get("created_at", ""),
             })
         channels.sort(key=lambda c: c.get("name", ""))
@@ -481,7 +497,7 @@ class ModelConfigManager:
                 urls.append(url)
 
         root = base_url
-        for suffix in ("/anthropic", "/compatible-mode/v1", "/v1beta/openai", "/openai"):
+        for suffix in ("/apps/anthropic", "/anthropic", "/compatible-mode/v1", "/v1beta/openai", "/openai"):
             if root.endswith(suffix):
                 root = root[: -len(suffix)]
                 break
@@ -491,6 +507,9 @@ class ModelConfigManager:
             add("https://open.bigmodel.cn/api/paas/v4/models")
         if base_url.endswith(("/api/coding", "/api/plan")):
             add(f"{base_url}/v3/models")
+        # 百炼的 Anthropic 应用端点不提供模型列表，列表在 OpenAI 兼容端点下
+        if "dashscope.aliyuncs.com" in base_url and base_url.endswith("/apps/anthropic"):
+            add(f"{root}/compatible-mode/v1/models")
 
         if protocol == "anthropic":
             # 兼容端点多挂在 /anthropic 下，模型列表通常仍在根地址
@@ -537,9 +556,15 @@ class ModelConfigManager:
         errors: List[str] = []
         resp = None
         for url in candidates:
+            # 百炼兼容端点使用 Bearer，不能沿用 Anthropic 的 x-api-key
+            request_headers = (
+                {"Authorization": f"Bearer {api_key}"}
+                if "dashscope.aliyuncs.com" in url and "/compatible-mode/" in url
+                else headers
+            )
             try:
                 async with httpx.AsyncClient(timeout=25, follow_redirects=True) as client:
-                    attempt = await client.get(url, headers=headers)
+                    attempt = await client.get(url, headers=request_headers)
             except Exception as e:  # noqa: BLE001
                 errors.append(f"{url} → 连接失败({e})")
                 continue
@@ -587,6 +612,7 @@ class ModelConfigManager:
                 "id": model_id,
                 "display_name": "" if display == model_id else str(display),
                 "owned_by": str(owner),
+                "categories": self._channel_model_categories(channel, {"model": model_id}),
             })
 
         models.sort(key=lambda m: m["id"])
@@ -604,11 +630,13 @@ class ModelConfigManager:
                 continue
             if any(m.get("model") == model_id for m in channel["models"]):
                 continue
-            channel["models"].append({
+            entry = {
                 "id": f"m_{uuid.uuid4().hex[:8]}",
                 "model": model_id,
                 "added_at": _now_iso(),
-            })
+            }
+            entry["categories"] = self._channel_model_categories(channel, entry)
+            channel["models"].append(entry)
             added += 1
         self._save()
         return {"channel": channel, "added": added}
@@ -666,8 +694,13 @@ class ModelConfigManager:
         model = (model or "").strip()
         if not model:
             raise ValueError("模型不能为空")
-        if not any(m.get("model") == model for m in channel.get("models", [])):
+        entry = next((m for m in channel.get("models", []) if m.get("model") == model), None)
+        if entry is None:
             raise ValueError("该模型尚未添加到渠道，请先在「渠道配置」中添加")
+        categories = self._channel_model_categories(channel, entry)
+        if category not in categories:
+            label = CATEGORY_LABELS[category]
+            raise ValueError(f"该模型不属于{label}，请选择匹配的模型")
 
         cat_data = self._config.setdefault(category, {"active_id": None, "configs": []})
         cfg = next(

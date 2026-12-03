@@ -1,8 +1,9 @@
 FROM python:3.11-slim
 
 # 安装 ffmpeg（视频合成必需）
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    ffmpeg \
+RUN sed -i 's|http://|https://|g' /etc/apt/sources.list.d/debian.sources \
+    && apt-get -o Acquire::Retries=5 update \
+    && apt-get -o Acquire::Retries=5 install -y --no-install-recommends ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
 # 设置工作目录

@@ -16,11 +16,13 @@ from typing import Any, Dict, List, Optional
 
 from core.media_host import get_media_host
 from core.tools.base import ToolBase, ToolResult
+from core.workspace import SessionWorkspace, WorkspaceViolation
 from logger import logger
 
 
 class PublishMediaTool(ToolBase):
     name = "publish_media"
+
     description = (
         "把本地素材（图片/视频/音频）上传到图床，返回公网可访问 URL。"
         "当生成接口需要「公网可访问的参考素材地址」时使用。"
@@ -39,6 +41,9 @@ class PublishMediaTool(ToolBase):
         },
         "required": ["sources"],
     }
+
+    def __init__(self, workspace: SessionWorkspace | None = None) -> None:
+        self.workspace = workspace
 
     async def execute(self, sources: Optional[List[str]] = None) -> ToolResult:
         host = get_media_host()
@@ -60,7 +65,15 @@ class PublishMediaTool(ToolBase):
             if not source:
                 continue
             try:
+                if self.workspace is not None:
+                    if source.startswith(("http://", "https://")):
+                        self.workspace.validate_media_url(source)
+                    else:
+                        source = str(self.workspace.resolve(source, must_exist=True))
                 url = await asyncio.to_thread(host.ensure_public_url, source)
+            except WorkspaceViolation as e:
+                failed.append({"source": source, "error": str(e)})
+                continue
             except Exception as e:  # noqa: BLE001
                 logger.warning(f"图传上传异常 {source}: {e}")
                 failed.append({"source": source, "error": str(e)})

@@ -1,6 +1,4 @@
 from llm.llm_client import LLM
-from .base import Base
-from pydantic import BaseModel
 from typing import Dict, List
 from logger import logger
 from tools.tool import Tool

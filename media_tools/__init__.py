@@ -8,10 +8,10 @@
 - download_file       — URL 下载到本地
 - ffmpeg_compose      — FFmpeg 视频合成
 - extract_last_frame  — 提取视频尾帧（用于连贯视频生成）
-- read_file           — 读取本地文件
-- write_file          — 写入本地文件
-- edit_file           — 编辑本地文件
-- bash                — 执行 shell 命令
+- read_file           — 读取当前会话工作区文件
+- write_file          — 写入当前会话工作区文件
+- edit_file           — 编辑当前会话工作区文件
+- bash                — 仅旧版非会话注册中心可用；Web 会话 Agent 不注册
 """
 from .image_gen import ImageGenTool
 from .video_gen import VideoGenTool

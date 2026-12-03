@@ -27,7 +27,7 @@ export interface ChatHistoryMessage {
   tool_call_id?: string;
 }
 
-export interface ChatMultimodalPart {
+interface ChatMultimodalPart {
   type: "text" | "image_url";
   text?: string;
   image_url?: { url: string };
@@ -66,7 +66,7 @@ export type ServerEvent =
       task: TaskRecord | null;
     };
 
-export interface ReplayToolEvent {
+interface ReplayToolEvent {
   name: string;
   arguments: Record<string, unknown>;
   success: boolean | null;
@@ -78,14 +78,9 @@ export interface MediaItem {
   url: string;
 }
 
-export type ClientMessage =
-  | { content: string }
-  | { type: "stop" }
-  | { type: "sync" };
-
 // ==================== 任务系统 ====================
 
-export type TaskStatus =
+type TaskStatus =
   | "pending"
   | "running"
   | "generating"
@@ -137,10 +132,10 @@ export interface UploadMaterialResponse {
 
 // ==================== 模型 / 渠道 / 设置 ====================
 
-export const MODEL_CATEGORIES = ["llm", "image", "video", "tts"] as const;
+const MODEL_CATEGORIES = ["llm", "image", "video", "tts"] as const;
 export type ModelCategory = (typeof MODEL_CATEGORIES)[number];
 
-export interface ModelConfigItem {
+interface ModelConfigItem {
   id: string;
   name: string;
   provider: string;
@@ -153,7 +148,7 @@ export interface ModelConfigItem {
   [key: string]: unknown;
 }
 
-export interface ModelCategoryData {
+interface ModelCategoryData {
   active_id: string | null;
   configs: ModelConfigItem[];
 }
@@ -180,7 +175,7 @@ export interface Channel {
   created_at: string;
 }
 
-export interface ProviderCatalogEntry {
+interface ProviderCatalogEntry {
   id: string;
   label: string;
   group: string;
@@ -207,7 +202,7 @@ export interface SettingsResponse {
 
 // ==================== 图传 / 媒体托管 ====================
 
-export type MediaHostProvider = "s3" | "local";
+type MediaHostProvider = "s3" | "local";
 
 export interface MediaHostConfig {
   enabled: boolean;
@@ -230,7 +225,7 @@ export interface MediaHostConfig {
   last_test?: Record<string, unknown>;
 }
 
-export interface MediaHostTestStep {
+interface MediaHostTestStep {
   name: string;
   ok: boolean;
   detail: string;
@@ -250,7 +245,7 @@ export interface SkillInputDef {
   required: boolean;
 }
 
-export interface SkillOutputDef {
+interface SkillOutputDef {
   name: string;
   description: string;
 }
@@ -274,9 +269,9 @@ export interface Skill {
 // ==================== 项目库（原“视频库”） ====================
 
 export type LibraryItemType = "video" | "image" | "audio";
-export type LibraryItemStatus = "generating" | "completed" | "failed";
+type LibraryItemStatus = "generating" | "completed" | "failed";
 
-export interface LibraryChainStep {
+interface LibraryChainStep {
   step: string;
   label?: string;
   [key: string]: unknown;
@@ -297,7 +292,7 @@ export interface LibraryItem {
   generation_chain?: LibraryChainStep[];
 }
 
-export interface LibraryGroup {
+interface LibraryGroup {
   session_id: string;
   session_title: string;
   items: LibraryItem[];

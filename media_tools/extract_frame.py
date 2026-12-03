@@ -14,8 +14,10 @@ import asyncio
 import os
 import uuid
 from typing import Any, Dict, Optional
+from urllib.parse import urljoin
 
 from core.tools.base import ToolBase, ToolResult
+from core.workspace import SessionWorkspace, WorkspaceViolation
 from logger import logger
 
 
@@ -46,11 +48,17 @@ class ExtractLastFrameTool(ToolBase):
         "required": ["video_url"],
     }
 
-    def __init__(self, config: Optional[Dict[str, Any]] = None, session_id: str = "") -> None:
+    def __init__(
+        self,
+        config: Optional[Dict[str, Any]] = None,
+        session_id: str = "",
+        workspace: SessionWorkspace | None = None,
+    ) -> None:
         self.config = config or {}
         self._base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         self._session_id = session_id
         self._task_id = ""
+        self.workspace = workspace
 
     def set_task_id(self, task_id: str) -> None:
         """设置当前任务 ID，尾帧落到 output/<session>/<task>/frames/。"""
@@ -58,6 +66,8 @@ class ExtractLastFrameTool(ToolBase):
 
     def _resolve_output_dir(self) -> str:
         """计算尾帧输出目录：output/<session_id>/[<task_id>/]frames/。"""
+        if self.workspace is not None:
+            return str(self.workspace.task_path(self._task_id, "frames"))
         parts = [self._base_dir, "output"]
         if self._session_id:
             parts.append(self._session_id)
@@ -67,7 +77,17 @@ class ExtractLastFrameTool(ToolBase):
         return os.path.join(*parts)
 
     async def execute(self, video_url: str, output_dir: str = "") -> ToolResult:
-        output_dir = output_dir or self._resolve_output_dir()
+        if self.workspace is not None:
+            try:
+                output_dir = str(self.workspace.resolve(output_dir)) if output_dir else self._resolve_output_dir()
+                if not video_url.startswith(("http://", "https://")):
+                    video_url = str(self.workspace.resolve(video_url, must_exist=True))
+                else:
+                    self.workspace.validate_media_url(video_url)
+            except WorkspaceViolation as e:
+                return ToolResult(success=False, error=str(e))
+        else:
+            output_dir = output_dir or self._resolve_output_dir()
         os.makedirs(output_dir, exist_ok=True)
 
         # 生成唯一文件名
@@ -128,7 +148,7 @@ class ExtractLastFrameTool(ToolBase):
                     stdout=asyncio.subprocess.PIPE,
                     stderr=asyncio.subprocess.PIPE,
                 )
-                _, stderr2 = await process2.communicate()
+                await process2.communicate()
 
                 if process2.returncode != 0:
                     # 最后方案：获取视频帧数后取最后一帧
@@ -206,11 +226,36 @@ class ExtractLastFrameTool(ToolBase):
         import httpx
 
         try:
-            async with httpx.AsyncClient(timeout=300, follow_redirects=True) as client:
-                resp = await client.get(url)
-                resp.raise_for_status()
-                with open(output_path, "wb") as f:
-                    f.write(resp.content)
+            if self.workspace is None:
+                async with httpx.AsyncClient(timeout=300, follow_redirects=True) as client:
+                    resp = await client.get(url)
+                    resp.raise_for_status()
+                    data = resp.content
+            else:
+                data = None
+                current = url
+                async with httpx.AsyncClient(timeout=300, follow_redirects=False) as client:
+                    for _ in range(6):
+                        local_file = self.workspace.validate_media_url(current)
+                        if local_file is not None:
+                            data = local_file.read_bytes()
+                            break
+                        resp = await client.get(current)
+                        if resp.status_code in (301, 302, 303, 307, 308):
+                            location = resp.headers.get("location")
+                            if not location:
+                                resp.raise_for_status()
+                                data = resp.content
+                                break
+                            current = urljoin(current, location)
+                            continue
+                        resp.raise_for_status()
+                        data = resp.content
+                        break
+                if data is None:
+                    raise RuntimeError("视频下载重定向次数过多")
+            with open(output_path, "wb") as f:
+                f.write(data)
             return True
         except Exception as e:
             logger.error(f"下载视频失败: {e}")

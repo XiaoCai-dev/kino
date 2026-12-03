@@ -10,12 +10,11 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import os
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-from core.tools.base import ToolRegistry, ToolResult
+from core.tools.base import ToolRegistry
 from logger import logger
 
 

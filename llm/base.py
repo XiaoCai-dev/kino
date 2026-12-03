@@ -1,8 +1,4 @@
-from openai import OpenAI
 from typing import List,Dict,Any
-from abc import  abstractmethod
-from pydantic import BaseModel
-from logger import logger
 
 # class LLM_BASE:
 #     def __init__(self,api_key:str = None,model:str = None,base_url:str = None):
@@ -33,10 +29,6 @@ class LLM_BASE:
         pass
 
     def _Tool_convert(self,tools:List[Any]):
-
-        pass
-
-    def _Messages_convert(self,messages:List[Dict[str,str]]):
 
         pass
 

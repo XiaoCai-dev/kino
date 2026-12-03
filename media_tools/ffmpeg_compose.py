@@ -8,6 +8,7 @@ import tempfile
 from typing import Any, Dict, List, Optional, Tuple
 
 from core.tools.base import ToolBase, ToolResult
+from core.workspace import SessionWorkspace, WorkspaceViolation
 from logger import logger
 
 
@@ -117,7 +118,6 @@ def _escape_drawtext(text: str) -> str:
 
 def _build_drawtext_filter_chain(
     entries: List[Tuple[float, float, str]],
-    font_name: str = "PingFang SC",
     font_size: int = 24,
 ) -> str:
     """从 SRT 条目构建 drawtext filter 链。
@@ -158,7 +158,6 @@ def _find_chinese_font() -> Optional[str]:
 def _render_subtitle_images(
     entries: List[Tuple[float, float, str]],
     output_dir: str,
-    video_width: int = 1280,
     font_size: int = 36,
 ) -> List[Tuple[str, float, float]]:
     """用 PIL 将每条字幕渲染为透明 PNG 图片。
@@ -264,17 +263,25 @@ class FFmpegComposeTool(ToolBase):
         "required": ["clips", "output_path"],
     }
 
-    def __init__(self, session_id: str = "") -> None:
+    def __init__(
+        self,
+        session_id: str = "",
+        workspace: SessionWorkspace | None = None,
+    ) -> None:
         self._session_id = session_id
         self._task_id = ""
         self._base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        self.workspace = workspace
 
     def set_task_id(self, task_id: str) -> None:
         """设置当前任务 ID，输出文件落到 output/<session>/<task>/final/。"""
         self._task_id = task_id or ""
 
     def _redirect_path(self, output_path: str) -> str:
-        """将输出路径重定向到 output/<session_id>/[<task_id>/]final/。"""
+        """将输出路径重定向到当前会话的 output/<session_id>/[<task_id>/]final/。"""
+        if self.workspace is not None:
+            filename = self.workspace.safe_filename(output_path)
+            return str(self.workspace.task_path(self._task_id, "final", filename))
         if not self._session_id:
             return output_path
         filename = os.path.basename(output_path)
@@ -349,14 +356,25 @@ class FFmpegComposeTool(ToolBase):
             output_path = self._redirect_path(output_path)
             os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
 
-            # 临时目录存放标准化后的片段
-            tmpdir = tempfile.mkdtemp(prefix="ffmpeg_compose_")
+            # 临时目录也放在会话工作区，避免 Agent 产物散落到系统 /tmp。
+            if self.workspace is not None:
+                temp_root = self.workspace.temp_root
+                temp_root.mkdir(parents=True, exist_ok=True)
+                tmpdir = tempfile.mkdtemp(prefix="ffmpeg_compose_", dir=temp_root)
+            else:
+                tmpdir = tempfile.mkdtemp(prefix="ffmpeg_compose_")
             segment_paths: List[str] = []
 
             # 阶段 1：将所有片段标准化为统一格式
             for i, clip in enumerate(clips):
                 clip_type = clip.get("type", "video")
                 clip_path = clip.get("path", "")
+
+                if self.workspace is not None:
+                    try:
+                        clip_path = str(self.workspace.resolve(clip_path, must_exist=True))
+                    except WorkspaceViolation as e:
+                        return ToolResult(success=False, error=str(e))
 
                 if not clip_path or not os.path.exists(clip_path):
                     return ToolResult(success=False, error=f"片段文件不存在: {clip_path}")
@@ -367,6 +385,15 @@ class FFmpegComposeTool(ToolBase):
                 else:
                     seg = await self._normalize_video(clip_path, tmpdir, i)
                 segment_paths.append(seg)
+
+            if self.workspace is not None:
+                try:
+                    if audio_path:
+                        audio_path = str(self.workspace.resolve(audio_path, must_exist=True))
+                    if subtitle_path:
+                        subtitle_path = str(self.workspace.resolve(subtitle_path, must_exist=True))
+                except WorkspaceViolation as e:
+                    return ToolResult(success=False, error=str(e))
 
             # 阶段 2：拼接所有片段
             concat_list_path = os.path.join(tmpdir, "concat_list.txt")

@@ -5,7 +5,7 @@ services:
     build: .
     container_name: kino
     ports:
-      - "8000:8000"
+      - "${KINO_PORT:-8000}:8000"
     volumes:
       # 持久化上传文件、输出视频、模型配置
       - ./uploads:/app/uploads

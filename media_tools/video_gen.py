@@ -33,6 +33,7 @@ from typing import Any, Dict, Optional
 import httpx
 
 from core.tools.base import ToolBase, ToolResult, with_retry
+from core.workspace import SessionWorkspace, WorkspaceViolation
 from logger import logger
 
 # ==================== 模块级速率限制器 ====================
@@ -101,8 +102,13 @@ class VideoGenTool(ToolBase):
         "required": ["prompt", "duration"],
     }
 
-    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
+    def __init__(
+        self,
+        config: Optional[Dict[str, Any]] = None,
+        workspace: SessionWorkspace | None = None,
+    ) -> None:
         self.config = config or {}
+        self.workspace = workspace
         self.provider = self.config.get("provider", "agnes")
         self.api_key = self.config.get("api_key", "")
         self.base_url = self.config.get("base_url", "").rstrip("/")
@@ -184,7 +190,10 @@ class VideoGenTool(ToolBase):
         # 参考图换链：本地图片优先上传图床换成公网 URL；
         # 图床未配置或上传失败时，回退为 data URI 内联上传（原逻辑）。
         if image:
-            image = await self._resolve_image_ref(image)
+            try:
+                image = await self._resolve_image_ref(image)
+            except WorkspaceViolation as e:
+                return ToolResult(success=False, error=str(e))
             if not image:
                 return ToolResult(
                     success=False,
@@ -256,12 +265,18 @@ class VideoGenTool(ToolBase):
 
         host = get_media_host()
         if image.startswith(("http://", "https://")):
+            # localhost URL 也必须先证明指向当前会话，避免绕过工作区读取其他会话。
+            if self.workspace is not None:
+                self.workspace.validate_media_url(image)
             # 公网地址原样透传；localhost 地址由图床映射成本地文件后重新上传
             if host.is_ready():
                 hosted = await host.ensure_public_url_async(image)
                 if hosted:
                     return hosted
             return image
+
+        if self.workspace is not None:
+            image = str(self.workspace.resolve(image, must_exist=True))
 
         if host.is_ready():
             hosted = await host.ensure_public_url_async(image)
@@ -272,8 +287,7 @@ class VideoGenTool(ToolBase):
         logger.info(f"图传不可用，参考图转为 data URI 上传: {image}")
         return self._local_image_to_data_uri(image) or ""
 
-    @staticmethod
-    def _local_image_to_data_uri(image: str) -> Optional[str]:
+    def _local_image_to_data_uri(self, image: str) -> Optional[str]:
         """将本地图片路径转为 base64 data URI（JPEG 压缩以控制请求体积）。
 
         支持两种输入：
