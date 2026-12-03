@@ -148,11 +148,11 @@ function Composer() {
           </ComposerPrimitive.Send>
         </ThreadPrimitive.If>
         <ThreadPrimitive.If running>
-          <ThreadPrimitive.Cancel asChild>
+          <ComposerPrimitive.Cancel asChild>
             <button className="kino-composer-stop" aria-label="停止生成">
               <Square size={13} fill="currentColor" />
             </button>
-          </ThreadPrimitive.Cancel>
+          </ComposerPrimitive.Cancel>
         </ThreadPrimitive.If>
       </ComposerPrimitive.Root>
       <div className="kino-composer-hint">Kino 会基于会话素材库创作，Enter 发送 · Shift+Enter 换行</div>
